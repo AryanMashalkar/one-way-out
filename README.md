@@ -7,7 +7,7 @@ a fallen tree, a crash) and everyone behind it is stuck.
 
 California's SB 99 makes every city find these "single access" neighbourhoods.
 Berkeley paid consultants for a study in 2024. From open map data alone, One Way
-Out finds **128 of the 141 streets in the city's own table**, covering **1,406 of
+Out finds **128 of the 141 street entries in the city's own table**, covering **1,406 of
 its 1,461 parcels (96%)**, and points to 48 more streets the table does not list.
 
 ![Panoramic Way: one way out, 218 homes behind a 14 m stretch](docs/img/panoramic-way.png)

@@ -13,7 +13,7 @@ Record at 1440 x 900, browser zoom 100%. Voice-over in brackets; on-screen actio
 | 0:40 | "Close it." | Press **Close that road**. Red spreads over the hill. |
 | 0:44 | "Relate deletes the road, asks which junctions can still reach safety, and puts it back. 23 junctions, 218 homes cut off, in milliseconds." | Open **How Relate answered this**. Scroll the Cypher slowly. |
 | 0:58 | "Then I checked it against the city's own list." | Click **Compare with the city's list**. |
-| 1:03 | "128 of the 141 streets in the city's table, 96 percent of its parcels, from open map data alone. And 48 streets the city didn't list." | Hold on the tally, then click one of the extra streets. |
+| 1:03 | "128 of the 141 street entries in the city's table, 96 percent of its parcels, from open map data alone. And 48 streets the city didn't list." | Hold on the tally, then click one of the extra streets. |
 | 1:15 | "The same graph file drives a command line, and an MCP server so an AI agent can ask it too." | Terminal: `onewayout close --road 8439`, then `onewayout verify` ending in AGREE. |
 | 1:30 | "Every answer is checked against an independent NetworkX run, and the browser engine is tested against the CLI." | Terminal: `pytest -q` (13 passed). |
 | 1:38 | "One Way Out. Find the road your street can't lose." | Back to the map on Panoramic Way. End card with the repo URL. |

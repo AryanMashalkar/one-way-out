@@ -27,37 +27,34 @@ a { color: inherit; }
 .stage { position: fixed; inset: 0; z-index: 0; }
 #map { width: 100%; height: 100%; display: block; }
 
-.story { position: relative; z-index: 1; width: min(520px, 100%); margin-left: clamp(16px, 6vw, 96px); padding-bottom: 30vh; }
+/* A calm reading column on paper; the map owns the rest of the screen. */
+.story {
+  position: relative; z-index: 1; width: min(40rem, 46vw); min-height: 100vh;
+  padding: 0 clamp(24px, 4vw, 64px) 30vh; background: var(--paper);
+  border-right: 1px solid rgb(35 41 45 / 0.18);
+}
+::selection { background: rgb(194 47 87 / 0.22); color: var(--ink); }
+html { scrollbar-color: #9AA4A8 var(--paper); caret-color: var(--red); }
 
 /* Opener: set like the front of a printed report. */
 .opener { min-height: 100vh; padding: 14vh 0 12vh; display: flex; flex-direction: column; justify-content: flex-end; }
-.kicker {
-  margin: 0 0 10px; font-family: "Overpass", sans-serif; font-weight: 800; font-size: 0.95rem;
-  color: var(--green);
-}
 .opener h1 {
   margin: 0; font-family: "Overpass", sans-serif; font-weight: 800; letter-spacing: -0.02em;
-  font-size: clamp(3.4rem, 9vw, 7rem); line-height: 0.92; color: var(--ink);
-  text-shadow: 0 0 18px var(--ground), 0 0 34px var(--ground);
+  font-size: clamp(3.2rem, 7vw, 6rem); line-height: 0.95; color: var(--ink); text-wrap: balance;
 }
-.deck {
-  margin: 22px 0 0; padding: 18px 22px 16px; background: var(--paper); border-left: 6px solid var(--red);
-  font-size: 1.45rem; line-height: 1.38; max-width: 30ch;
-}
-.byline { margin: 14px 0 0; font-size: 1rem; font-style: italic; color: var(--ink-soft); max-width: 42ch; text-shadow: 0 0 8px var(--ground); }
+.deck { margin: 28px 0 0; font-size: 1.5rem; line-height: 1.38; max-width: 30ch; }
+.byline { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid rgb(35 41 45 / 0.18); font-size: 1rem; font-style: italic; color: var(--ink-soft); max-width: 46ch; }
 .loading { margin: 18px 0 0; font-family: "Overpass", sans-serif; font-weight: 600; font-size: 0.85rem; color: var(--ink-soft); }
 .loading .bar { display: block; width: 220px; height: 3px; margin-top: 6px; background: rgb(35 41 45 / 0.15); }
 .loading .bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 120ms linear; }
 .loading.done { visibility: hidden; }
 
-/* Each step: plain paper laid over the map, ruled on the left like a margin note. */
-.step { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; }
-.step > * { margin: 0; background: var(--paper); padding: 14px 22px; border-left: 2px solid var(--ink); width: min(31rem, 100%); }
-.step > * + * { padding-top: 0; }
-.step > :first-child { padding-top: 20px; }
-.step > :last-child { padding-bottom: 20px; }
+/* Each step is plain running text in the column; the map changes beside it. */
+.step { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; max-width: 34rem; }
+.step > * { margin: 0 0 0.9em; }
 .step h2 {
-  font-family: "Overpass", sans-serif; font-weight: 800; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.01em;
+  margin: 0 0 0.45em; font-family: "Overpass", sans-serif; font-weight: 800; font-size: 1.75rem; line-height: 1.15;
+  letter-spacing: -0.01em; text-wrap: balance;
 }
 .step b { font-weight: 600; }
 .step [data-fact] { font-variant-numeric: lining-nums; }
@@ -83,10 +80,10 @@ a { color: inherit; }
 
 @media (max-width: 700px) {
   body { font-size: 1.1rem; }
-  .story { margin: 0; padding: 0 12px 30vh; }
-  .opener { padding-top: 40vh; }
+  /* On a phone the column becomes a sheet under the map: the top half of each screen is map. */
+  .stage { bottom: auto; height: 50vh; z-index: 2; border-bottom: 1px solid rgb(35 41 45 / 0.25); }
+  .story { width: 100%; margin-top: 50vh; padding: 0 20px 30vh; border-right: 0; border-top: 1px solid rgb(35 41 45 / 0.18); }
+  .opener { min-height: auto; padding: 28px 0 12vh; }
   .deck { font-size: 1.2rem; }
-  .step > * { width: 100%; background: rgb(243 245 244 / 0.96); }
-  .step { min-height: 100vh; justify-content: flex-end; padding-bottom: 3vh; }
-  .step p { font-size: 1.05rem; }
+  .step { min-height: 70vh; justify-content: flex-start; padding-top: 28px; }
 }

@@ -419,8 +419,8 @@ function showComparison() {
   const big = extra.filter((o) => o.homes >= 10);
 
   $("view-compare").innerHTML = `
-    <p class="tally"><b>${found.length} of ${rows.length}</b> rows in Berkeley's own table, found from open map data alone.</p>
-    <p class="lede">The city paid for a 2024 study (SB 99, KLD TR-1380) that lists ${fmt(rows.length)} streets with one way out, ${fmt(parcels)} parcels in all. Relate finds ${fmt(parcelsFound)} of those parcels (${Math.round((100 * parcelsFound) / parcels)}%) with no city data at all.</p>
+    <p class="tally">From open map data alone, Relate finds <b>${found.length} of the ${rows.length}</b> street entries in Berkeley's own table.</p>
+    <p class="lede">The city paid for a 2024 study (SB 99, KLD TR-1380) that lists ${fmt(rows.length)} street entries with one way out, ${fmt(parcels)} parcels in all. Relate finds ${fmt(parcelsFound)} of those parcels (${Math.round((100 * parcelsFound) / parcels)}%) with no city data at all.</p>
     <div class="block"><h2>Not found here (${missed.length})</h2>
       <ul class="list">${missed.map((r) => `<li><button type="button" data-key="${esc(r.keys[0] || "")}" ${r.keys.length ? "" : "disabled"}>
         <span>${esc(r.street)}<span class="why">${why(r)}</span></span><span class="n">${fmt(r.parcels)} parcels</span></button></li>`).join("")}</ul></div>

@@ -178,7 +178,7 @@ function setView(box, ms = 1100) {
   // Phone: the text sits at the bottom, so frame the subject in the top half.
   const wide = window.innerWidth > 700;
   const col = wide ? Math.min(560, window.innerWidth * 0.45) + 60 : 0;
-  const below = wide ? 0 : map.h * 0.5;
+  const below = 0; // on a phone the canvas itself is the top half
   const w = map.w - col, h = map.h - below, pad = wide ? 60 : 24;
   const s = Math.min((w - pad * 2) / Math.max(box[2] - box[0], 60), (h - pad * 2) / Math.max(box[3] - box[1], 60));
   const scale = Math.min(Math.max(s, 0.02), 1.4);

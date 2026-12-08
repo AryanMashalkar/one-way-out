@@ -107,3 +107,21 @@ page is now a scrolling news-style story; the tool moved to `map.html`.
 - Every number in the copy is filled in by a Relate query in the tab, and the
   closure in the fourth scene is a real delete-and-reach query run as you
   scroll to it.
+
+## Fifth pass: checked against Impeccable's craft floor
+
+Aryan added the Impeccable design skill (pbakaus/impeccable). Its launcher
+downloads a binary, so instead its written rules (craft-floor, Read mode) were
+applied by hand:
+
+- Removed the eyebrow label above the headline (a ban in Impeccable).
+- Removed every bar-down-one-side box: the story is now a plain reading column
+  on paper beside the map, with a full rule between them; the map key and the
+  closure result use full borders and tints.
+- Replaced the big-number tally in the comparison with a sentence.
+- Zoom buttons use drawn SVG icons, not "+" and "-" characters.
+- Themed the browser's own surfaces: selection colour, caret, scrollbars.
+- Display type capped at 6rem with balanced wrapping; body column about
+  65 characters.
+- On a phone the map holds the top half of the screen and the story scrolls
+  in the bottom half, so the map is never covered.

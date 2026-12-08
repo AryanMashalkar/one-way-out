@@ -19,7 +19,6 @@
 
 <main class="story">
   <header class="opener" data-scene="city">
-    <p class="kicker">Berkeley, California</p>
     <h1>One road out</h1>
     <p class="deck">In <span data-fact="single_homes">2,858</span> Berkeley homes, every route to safety runs through a single stretch of road. Close it, and there is no other way out. This is how a graph of every road in the city found them.</p>
     <p class="byline">By Aryan Mashalkar. Roads and buildings from OpenStreetMap; the comparison is with the City of Berkeley's 2024 SB 99 study.</p>
@@ -58,8 +57,8 @@ RETURN collect(DISTINCT t.id) AS still_safe
 
   <section class="step" data-scene="compare">
     <h2>What the city found</h2>
-    <p>California's SB 99 makes every city find these neighbourhoods. Berkeley hired engineers, and in February 2024 they listed <span data-fact="city_rows">141</span> streets, covering <span data-fact="city_parcels">1,461</span> parcels.</p>
-    <p>From open map data alone, the graph finds <b><span data-fact="found_rows">128</span> of the <span data-fact="city_rows">141</span></b>, covering <span data-fact="found_parcels">1,406</span> of those parcels (<span data-fact="found_pct">96</span>%). Six of the streets it misses are private drives that public maps don't show.</p>
+    <p>California's SB 99 makes every city find these neighbourhoods. Berkeley hired engineers, and in February 2024 they listed <span data-fact="city_rows">141</span> street entries, covering <span data-fact="city_parcels">1,461</span> parcels.</p>
+    <p>From open map data alone, the graph finds <b><span data-fact="found_rows">128</span> of the <span data-fact="city_rows">141</span></b>, covering <span data-fact="found_parcels">1,406</span> of those parcels (<span data-fact="found_pct">96</span>%). Six of the entries it misses are private drives that public maps don't show.</p>
   </section>
 
   <section class="step" data-scene="extra">
