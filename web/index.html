@@ -3,75 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One road out: the Berkeley homes with a single route to safety</title>
-<meta name="description" content="2,858 Berkeley homes sit on streets where every route to safety runs through one stretch of road. A Relate graph of every road in the city found them.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%221%22 y=%227%22 width=%2230%22 height=%2218%22 rx=%224%22 fill=%22%23006A4E%22/%3E%3Crect x=%223%22 y=%229%22 width=%2226%22 height=%2214%22 rx=%222.5%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M8 16h16%22 stroke=%22white%22 stroke-width=%222.5%22/%3E%3C/svg%3E">
+<title>One Way Out: the Berkeley homes with a single road to safety</title>
+<meta name="description" content="2,858 Berkeley homes sit on streets where every route to safety runs through one stretch of road. A Relate graph of every road in the city found them, and you can close the road yourself.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23161616%22/%3E%3Cpath d=%22M6 24 L16 14 L16 6%22 stroke=%22%23FFC22E%22 stroke-width=%224%22 fill=%22none%22/%3E%3Ccircle cx=%2216%22 cy=%2214%22 r=%223.2%22 fill=%22%23D81E2C%22/%3E%3C/svg%3E">
 <link rel="preload" href="data/berkeley.json" as="fetch" crossorigin>
-<link rel="preload" href="data/terrain.jpg" as="image">
-<link rel="preload" href="fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/atlas.jpg" as="image">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans-semi-condensed-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="story.css">
 <script type="module" src="js/story.js"></script>
 </head>
 <body>
-<div class="stage" aria-hidden="true">
-  <canvas id="map"></canvas>
-</div>
+<header class="strip">
+  <a class="title" href="./">One Way Out</a>
+  <p class="place">Berkeley, California. Every home with one road to safety.</p>
+  <form class="lookup" id="lookup" role="search" autocomplete="off">
+    <label for="q">Street index</label>
+    <input id="q" name="q" list="street-names" placeholder="Type a Berkeley street" spellcheck="false" disabled>
+    <datalist id="street-names"></datalist>
+    <button type="submit" disabled>Look up</button>
+  </form>
+  <p class="pageno"><span class="sr">Page </span><b id="pageno">1</b></p>
+</header>
+<div class="answer" id="answer" role="status" hidden></div>
 
-<main class="story">
-  <header class="opener" data-scene="city">
-    <h1>One road out</h1>
-    <p class="deck">In <span data-fact="single_homes">2,858</span> Berkeley homes, every route to safety runs through a single stretch of road. Close it, and there is no other way out. This is how a graph of every road in the city found them.</p>
-    <p class="byline">By Aryan Mashalkar. Roads and buildings from OpenStreetMap; the comparison is with the City of Berkeley's 2024 SB 99 study.</p>
-    <p class="loading" id="loading">Loading the road graph into Relate, in this tab<span class="bar"><i id="bar"></i></span></p>
-  </header>
+<div class="stage" aria-hidden="true"><canvas id="map"></canvas></div>
 
-  <section class="step" data-scene="city">
-    <p>Each red dot is a home on a street with one way out. They cluster where the city climbs into the hills: dead-end lanes, switchbacks and cul-de-sacs, the same streets that burn worst in a wildfire.</p>
-    <p>In October 1991 the Oakland Hills fire, a short drive south of here, destroyed about 3,000 homes and killed 25 people. Some of the dead were trapped on narrow hill roads.</p>
-  </section>
-
-  <section class="step" data-scene="hill">
-    <h2>Panoramic Hill</h2>
-    <p>Above the university's football stadium, <span data-fact="hill_homes">218</span> homes sit on a steep, wooded hill. Six streets wind through it: Panoramic Way, Panoramic Place, Dwight Way, Dwight Place, Mosswood Road and Arden Road.</p>
-    <p>They all leave through the same place: a <span data-fact="choke_m">14</span>-metre stretch of Panoramic Way at the bottom of the hill.</p>
-  </section>
-
-  <section class="step" data-scene="route">
-    <p>From the top of the hill, the drive out is <span data-fact="route_km">2.1</span> km of narrow, switchback road. Every metre of it ends at those 14 metres.</p>
-  </section>
-
-  <section class="step" data-scene="close">
-    <h2>Close the road</h2>
-    <p>A fallen tree, a stalled car, or fire on the slope. Close that one stretch and the graph is asked again: which junctions can still reach a main road?</p>
-    <p class="result" id="close-result">Relate is closing the road.</p>
-    <pre class="cypher" aria-label="The Cypher query"><code>MATCH ()-[r:ROAD {id: $road}]-&gt;() DELETE r
+<main class="pages">
+  <section class="page" id="p1" data-scene="hill" data-page="1">
+    <div class="inset first">
+      <h1><span data-fact="hill_homes">218</span> homes on Panoramic Hill have one road out</h1>
+      <p><span data-fact="hill_streets">Six</span> streets wind up the wooded hill above the university stadium. Every one of them leaves through the same <span data-fact="choke_m">14</span> metres of Panoramic Way, marked in red at the bottom of the hill.</p>
+      <p>The pink line is the drive out from the top: <span data-fact="route_km">2.1</span> km of switchbacks, and all of it ends there.</p>
+      <div class="act">
+        <button class="close" id="close" type="button" disabled><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="10.5" fill="#fff" stroke="#161616" stroke-width="1.5"/><path d="M4 11.2 9 0.8h4L8 11.2zM12 11.2 17 0.8h4l-5 10.4zM20 11.2 25 0.8h4l-5 10.4z" fill="#D81E2C"/></svg><span id="close-label">Close this road</span></button>
+        <p class="result" id="close-result" aria-live="polite">Loading the road graph into Relate, in this tab <span class="bar"><i id="bar"></i></span></p>
+      </div>
+      <details class="query">
+        <summary>The query behind the button</summary>
+<pre><code>MATCH ()-[r:ROAD {id: $road}]-&gt;() DELETE r
 MATCH (s:Safe)
 MATCH SHORTEST 1 (s)-[:ROAD|EXIT]-*(t:Junction)
 RETURN collect(DISTINCT t.id) AS still_safe
-// then the road is put back</code></pre>
+// then the road is put back, unchanged</code></pre>
+      </details>
+    </div>
+    <a class="turn" href="#p2">The whole city, page 2 <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1h12L7 9z" fill="currentColor"/></svg></a>
   </section>
 
-  <section class="step" data-scene="close">
-    <p>One Way Out asks that question for every one of Berkeley's <span data-fact="local_roads">5,152</span> local road segments. <span data-fact="bridges">666</span> of them turn out to be someone's only way out. A second, independent program using NetworkX checks every answer, and they agree on every road and every home.</p>
+  <section class="page" id="p2" data-scene="city" data-page="2">
+    <div class="inset">
+      <h2><span data-fact="single_homes">2,858</span> homes across the city</h2>
+      <p>Each red mark is a home on a street with one way out. They gather where Berkeley climbs into the hills: dead-end lanes, switchbacks and cul-de-sacs, the streets that burn worst in a wildfire.</p>
+      <p>In October 1991 the Oakland Hills fire, a short drive south, destroyed about 3,000 homes and killed 25 people. Some of them were trapped on narrow hill roads.</p>
+    </div>
   </section>
 
-  <section class="step" data-scene="compare">
-    <h2>What the city found</h2>
-    <p>California's SB 99 makes every city find these neighbourhoods. Berkeley hired engineers, and in February 2024 they listed <span data-fact="city_rows">141</span> street entries, covering <span data-fact="city_parcels">1,461</span> parcels.</p>
-    <p>From open map data alone, the graph finds <b><span data-fact="found_rows">128</span> of the <span data-fact="city_rows">141</span></b>, covering <span data-fact="found_parcels">1,406</span> of those parcels (<span data-fact="found_pct">96</span>%). Six of the entries it misses are private drives that public maps don't show.</p>
+  <section class="page" data-scene="city" data-page="2">
+    <div class="inset">
+      <h2>Every road, asked the same question</h2>
+      <p>One Way Out closes each of Berkeley's <span data-fact="local_roads">5,152</span> local road segments in turn and asks the graph which junctions can still reach a main road. <span data-fact="bridges">666</span> segments turn out to be someone's only way out.</p>
+      <p>A second program, written separately with NetworkX, checks every answer. The two agree on every road and every home.</p>
+    </div>
   </section>
 
-  <section class="step" data-scene="extra">
-    <h2>Not on the list</h2>
-    <p>The graph also flags <span data-fact="extra_streets">48</span> streets the city's table doesn't name. The biggest is <span data-fact="extra_name">Acton Crescent</span>, where <span data-fact="extra_homes">44</span> homes share one way out.</p>
-    <p>Some of these may be covered by emergency-only exits the map can't see. Others are worth a second look.</p>
+  <section class="page" id="p3" data-scene="compare" data-page="3">
+    <div class="inset">
+      <h2>The city made its own list</h2>
+      <p>California's SB 99 requires every city to find these neighbourhoods. In February 2024 Berkeley's consultants listed <span data-fact="city_rows">141</span> street entries covering <span data-fact="city_parcels">1,461</span> parcels.</p>
+      <p>From open map data alone, the graph finds <strong><span data-fact="found_rows">128</span> of the <span data-fact="city_rows">141</span></strong>, covering <span data-fact="found_parcels">1,406</span> of those parcels (<span data-fact="found_pct">96</span>%).</p>
+      <ul class="legend">
+        <li><i class="k-found"></i>On the city's list, found by the graph</li>
+        <li><i class="k-missed"></i>On the city's list, missed</li>
+        <li><i class="k-extra"></i>Found by the graph, not on the list</li>
+      </ul>
+    </div>
+    <a class="turn" href="#index">The index, page 3 <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1h12L7 9z" fill="currentColor"/></svg></a>
   </section>
 
-  <section class="step last" data-scene="city">
-    <h2>Check a street</h2>
-    <p>The full map runs the same graph in your browser. Click any road to see its route out, close any road to see who is cut off, and read the query behind every answer.</p>
-    <p class="actions"><a class="go" href="map.html">Open the map</a> <a class="quiet" href="https://github.com/AryanMashalkar/one-way-out">Read the code</a></p>
-    <p class="fine">A planning aid, not an evacuation order. In an emergency, follow alerts from the City of Berkeley. Roads and buildings &copy; OpenStreetMap contributors (ODbL). Terrain from Mapzen Terrarium elevation tiles. The graph runs on Relate 1.5, compiled to WebAssembly; nothing leaves this page.</p>
+  <section class="index-page" id="index" data-scene="compare" data-page="3">
+    <div class="index-head">
+      <h2>Index of the city's entries</h2>
+      <p>Every row of the City of Berkeley's SB 99 table, in its own spelling, with the grid square where the graph places the street.</p>
+      <p class="index-key"><span><i class="m m-found"></i>found by the graph</span><span><i class="m m-missed"></i>missed</span></p>
+    </div>
+    <ol class="index" id="index-list" aria-label="City of Berkeley SB 99 entries"></ol>
+    <p class="index-note" id="index-note"></p>
+  </section>
+
+  <section class="page" id="p4" data-scene="extra" data-page="4">
+    <div class="inset">
+      <h2><span data-fact="extra_streets">48</span> streets the list leaves out</h2>
+      <p>The biggest is <span data-fact="extra_name">Acton Crescent</span>, in grid square <span data-fact="extra_ref">D2</span>, where <span data-fact="extra_homes">44</span> homes share one way out.</p>
+      <p>Some of these streets may have emergency-only exits that public maps don't show. The rest are worth a second look from the city.</p>
+    </div>
+  </section>
+
+  <section class="page back" id="p5" data-scene="city" data-page="5">
+    <div class="inset">
+      <h2>Look up any street</h2>
+      <p>The full map runs the same graph in your browser. Pick any road to see its route out, close any road to see who is cut off, and read the query behind every answer.</p>
+      <p class="actions"><a class="go" href="map.html">Open the full map</a><a class="plain" href="https://github.com/AryanMashalkar/one-way-out">Read the code on GitHub</a></p>
+      <p class="fine">A planning aid, not an evacuation order. In an emergency, follow alerts from the City of Berkeley. By Aryan Mashalkar. Roads and buildings &copy; OpenStreetMap contributors (ODbL). Contours from Mapzen Terrarium elevation tiles. The graph runs on Relate 1.5 compiled to WebAssembly; nothing leaves this page.</p>
+    </div>
   </section>
 </main>
 </body>

@@ -24,8 +24,18 @@ const COLORS = {
   city: "#EDF0EE", paper: "#F3F5F4",
 };
 
+// The front page draws the same graph as a page of a street atlas.
+const ATLAS = {
+  paper: "#FAFBF9", ink: "#161616", casing: "#8E8C93", street: "#FFFFFF", lane: "#A3A0AA",
+  artFill: "#FFE58A", artCase: "#3E3C42", fwyFill: "#FFC22E", red: "#D81E2C",
+  pen: "rgba(255, 46, 147, 0.42)", grid: "#3D6FB6",
+};
+const FREEWAY = new Set(["motorway", "motorway_link", "trunk", "trunk_link"]);
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+
 export class RoadMap {
-  constructor(canvas, dump) {
+  constructor(canvas, dump, { theme = "survey" } = {}) {
+    this.theme = theme;
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     const js = dump.junctions;
@@ -197,6 +207,7 @@ export class RoadMap {
   }
 
   draw() {
+    if (this.theme === "atlas") { this.drawAtlas(); return; }
     const ctx = this.ctx, s = this.state, z = this.view.scale;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.fillStyle = COLORS.ground;
@@ -270,6 +281,281 @@ export class RoadMap {
     this.drawLabel();
     this.drawCallout();
     this.onDraw?.();
+  }
+
+  /* ---------- Atlas page ---------- */
+
+  // A fixed 1 km grid over the city, lettered west to east and numbered north
+  // to south, so every street has a reference like "F4" the way an atlas does.
+  setAtlasGrid(box, cell = 1000) {
+    this.agrid = { x0: box[0], y0: box[1], cell, cols: Math.ceil((box[2] - box[0]) / cell), rows: Math.ceil((box[3] - box[1]) / cell) };
+  }
+
+  refOf([x, y]) {
+    const g = this.agrid;
+    if (!g) return "";
+    const c = Math.min(Math.max(Math.floor((x - g.x0) / g.cell), 0), g.cols - 1);
+    const r = Math.min(Math.max(Math.floor((y - g.y0) / g.cell), 0), g.rows - 1);
+    return `${LETTERS[c]}${r + 1}`;
+  }
+
+  refOfRoads(ids) {
+    const rs = ids.map((id) => this.byId.get(id)).filter(Boolean);
+    if (!rs.length) return "";
+    const big = rs.sort((a, b) => b.length_m - a.length_m)[0];
+    return this.refOf(big.pts[Math.floor(big.pts.length / 2)]);
+  }
+
+  drawAtlas() {
+    const ctx = this.ctx, s = this.state, z = this.view.scale, A = ATLAS;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.fillStyle = A.paper;
+    ctx.fillRect(0, 0, this.w, this.h);
+    if (this.terrain) {
+      const t = this.terrain, [ax, ay] = this.toScreen([t.x0, t.y0]), [bx, by] = this.toScreen([t.x1, t.y1]);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(t.img, ax, ay, bx - ax, by - ay);
+    }
+    this.drawGridLines();
+
+    // City limits: the dash-dot line atlases use for a boundary.
+    ctx.beginPath();
+    this.boundary.forEach((p, i) => { const [x, y] = this.toScreen(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath();
+    ctx.strokeStyle = "#6E5A8A"; ctx.lineWidth = 1.4; ctx.setLineDash([9, 3, 2, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+    const vis = this.roads.filter((r) => this.visible(r));
+    const lw = (base) => Math.max(base * 0.55, Math.min(base * 2.6, base * Math.sqrt(z / 0.25)));
+    const near = z > 0.55;
+    const lanes = [], fwy = [], art = [], one = [];
+    for (const r of vis) {
+      if (FREEWAY.has(r.highway)) fwy.push(r);
+      else if (r.arterial) art.push(r);
+      else lanes.push(r);
+      if (!r.arterial && r.single_route && s.mode === "street") one.push(r);
+    }
+    // Close in, streets are double lines (a casing with a white fill); far out, a single hairline.
+    if (near) { this.stroke(lanes, A.casing, lw(2.3)); this.stroke(lanes, A.street, lw(1.5)); }
+    else this.stroke(lanes, A.lane, lw(0.75));
+    this.stroke(art, A.artCase, lw(2.9)); this.stroke(art, A.artFill, lw(2.0));
+    this.stroke(fwy, A.ink, lw(4.2)); this.stroke(fwy, A.fwyFill, lw(3.0));
+
+    if (s.mode === "street") {
+      this.stroke(one, A.red, near ? lw(1.5) : lw(1.1), { alpha: s.reveal });
+    } else {
+      const pick = (set) => vis.filter((r) => set.has(r.id));
+      this.stroke(pick(s.cmpMissed), A.ink, lw(2.2), { dash: [2, 3] });
+      this.stroke(pick(s.cmpExtra), "#1F5FB8", lw(1.9));
+      this.stroke(pick(s.cmpFound), A.red, lw(1.9));
+    }
+    this.drawAtlasHomes();
+
+    const ids = (set) => [...set].map((id) => this.byId.get(id)).filter(Boolean);
+    this.drawPen();
+    if (s.select.size) {
+      const sel = ids(s.select);
+      this.stroke(sel, A.ink, lw(3.6));
+      this.stroke(sel, s.mode === "street" ? A.red : "#1F5FB8", lw(2.2));
+    }
+    const chokeId = s.closed ?? s.choke;
+    if (chokeId != null) {
+      const c = this.byId.get(chokeId);
+      if (c) {
+        this.stroke([c], A.ink, lw(6.5));
+        this.stroke([c], A.red, lw(4.4));
+        if (s.closed != null) this.barricade(c);
+      }
+    }
+    this.drawNames();
+    this.drawAtlasCallout();
+    this.drawFrame();
+    this.onDraw?.();
+  }
+
+  drawGridLines() {
+    const g = this.agrid;
+    if (!g) return;
+    const ctx = this.ctx;
+    ctx.beginPath();
+    for (let c = 0; c <= g.cols; c++) {
+      const [x] = this.toScreen([g.x0 + c * g.cell, 0]);
+      if (x > -2 && x < this.w + 2) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, this.h); }
+    }
+    for (let r = 0; r <= g.rows; r++) {
+      const [, y] = this.toScreen([0, g.y0 + r * g.cell]);
+      if (y > -2 && y < this.h + 2) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(this.w, Math.round(y) + 0.5); }
+    }
+    ctx.strokeStyle = ATLAS.grid; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+
+  // The page margin: paper outside a neatline, with the grid's letters and numbers in it.
+  drawFrame() {
+    const g = this.agrid, ctx = this.ctx, m = this.margin ?? 26, w = this.w, h = this.h;
+    ctx.fillStyle = ATLAS.paper;
+    ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.rect(m, m, w - 2 * m, h - 2 * m); ctx.fill("evenodd");
+    ctx.strokeStyle = ATLAS.ink; ctx.lineWidth = 1.5; ctx.strokeRect(m + 0.25, m + 0.25, w - 2 * m - 0.5, h - 2 * m - 0.5);
+    if (this.showScale) {
+      // Scale bar, set in the bottom margin at the left, alternating black and white like a printed one.
+      const { px, label } = this.scaleBar(), x = m + 14, y = h - m / 2 - 3;
+      ctx.fillStyle = ATLAS.ink; ctx.fillRect(x, y, px / 2, 5);
+      ctx.fillStyle = "#fff"; ctx.fillRect(x + px / 2, y, px / 2, 5);
+      ctx.strokeStyle = ATLAS.ink; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, px - 1, 4);
+      ctx.fillStyle = ATLAS.ink; ctx.font = "700 12px 'Sofia Sans Condensed', sans-serif"; ctx.textBaseline = "middle";
+      ctx.fillText(label, x + px + 8, y + 3);
+    }
+    if (!g) return;
+    ctx.fillStyle = ATLAS.grid; ctx.font = "800 15px 'Sofia Sans Condensed', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let c = 0; c < g.cols; c++) {
+      const [xa] = this.toScreen([g.x0 + c * g.cell, 0]), [xb] = this.toScreen([g.x0 + (c + 1) * g.cell, 0]);
+      const x = (Math.max(xa, m) + Math.min(xb, w - m)) / 2;
+      if (Math.min(xb, w - m) - Math.max(xa, m) < 18) continue;
+      ctx.fillText(LETTERS[c], x, m / 2 + 1); ctx.fillText(LETTERS[c], x, h - m / 2 + 1);
+    }
+    for (let r = 0; r < g.rows; r++) {
+      const [, ya] = this.toScreen([0, g.y0 + r * g.cell]), [, yb] = this.toScreen([0, g.y0 + (r + 1) * g.cell]);
+      const y = (Math.max(ya, m) + Math.min(yb, h - m)) / 2;
+      if (Math.min(yb, h - m) - Math.max(ya, m) < 18) continue;
+      ctx.fillText(String(r + 1), m / 2, y + 1); ctx.fillText(String(r + 1), w - m / 2, y + 1);
+    }
+    ctx.textAlign = "start";
+  }
+
+  drawAtlasHomes() {
+    const ctx = this.ctx, s = this.state, v = this.view, z = v.scale;
+    const ox = this.w / 2 - v.cx * z, oy = this.h / 2 - v.cy * z;
+    const r = z < 0.25 ? 0.75 : Math.min(3, 0.8 + z * 1.5);
+    const n = this.homeX.length, w = this.w, h = this.h;
+    const red = s.mode === "street" ? s.reveal : 0;
+    const plain = new Path2D(), one = new Path2D(), cut = new Path2D();
+    const rc = Math.max(2.8, r * 1.6);
+    for (let i = 0; i < n; i++) {
+      const x = this.homeX[i] * z + ox, y = this.homeY[i] * z + oy;
+      if (x < -6 || y < -6 || x > w + 6 || y > h + 6) continue;
+      if (s.cut.has(this.homeRoad[i])) { cut.moveTo(x + rc, y); cut.arc(x, y, rc, 0, Math.PI * 2); }
+      else (this.homeOne[i] && red > 0 ? one : plain).rect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.fillStyle = "#5E5A66"; ctx.globalAlpha = z < 0.25 ? 0.2 : 0.32; ctx.fill(plain);
+    ctx.fillStyle = ATLAS.red; ctx.globalAlpha = (z < 0.25 ? 0.9 : 0.75) * red; ctx.fill(one);
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 1.2; ctx.strokeStyle = ATLAS.ink; ctx.fillStyle = ATLAS.red; ctx.fill(cut); ctx.stroke(cut);
+  }
+
+  // The route out, as a highlighter pen stroke. state.pen = { ids: [...in order], p: 0..1 }.
+  drawPen() {
+    const pen = this.state.pen;
+    if (!pen || !pen.ids.length || pen.p <= 0) return;
+    if (pen._key !== pen.ids.join()) { pen.line = this.orient(pen.ids); pen._key = pen.ids.join(); }
+    const pts = pen.line.map((p) => this.toScreen(p));
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.strokeStyle = ATLAS.pen; ctx.lineWidth = Math.max(10, Math.min(22, 8 + this.view.scale * 10));
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.setLineDash([total * pen.p, total + 10]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Join road polylines, given in route order, into one line running the same way.
+  orient(ids) {
+    const out = [];
+    for (const id of ids) {
+      const r = this.byId.get(id);
+      if (!r) continue;
+      let pts = r.pts;
+      if (out.length) {
+        const [lx, ly] = out[out.length - 1];
+        const d0 = Math.hypot(pts[0][0] - lx, pts[0][1] - ly), d1 = Math.hypot(pts[pts.length - 1][0] - lx, pts[pts.length - 1][1] - ly);
+        if (d1 < d0) pts = [...pts].reverse();
+      } else if (ids.length > 1) {
+        const nx = this.byId.get(ids[1]);
+        if (nx) {
+          const end = (p) => Math.min(Math.hypot(p[0] - nx.pts[0][0], p[1] - nx.pts[0][1]), Math.hypot(p[0] - nx.pts[nx.pts.length - 1][0], p[1] - nx.pts[nx.pts.length - 1][1]));
+          if (end(pts[0]) < end(pts[pts.length - 1])) pts = [...pts].reverse();
+        }
+      }
+      out.push(...pts);
+    }
+    return out;
+  }
+
+  // A road-closed barricade across the closed road: striped board, ink outline.
+  barricade(r) {
+    const i = Math.max(1, Math.floor(r.pts.length / 2));
+    const [ax, ay] = this.toScreen(r.pts[i - 1]), [bx, by] = this.toScreen(r.pts[i]);
+    const [x, y] = this.toScreen(r.pts.length > 2 ? r.pts[i] : [(r.pts[0][0] + r.pts[1][0]) / 2, (r.pts[0][1] + r.pts[1][1]) / 2]);
+    const ang = Math.atan2(by - ay, bx - ax) + Math.PI / 2;
+    const ctx = this.ctx, L = 34, H = 10;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = "#fff"; ctx.fillRect(-L / 2, -H / 2, L, H);
+    ctx.save(); ctx.beginPath(); ctx.rect(-L / 2, -H / 2, L, H); ctx.clip();
+    ctx.fillStyle = ATLAS.red;
+    for (let k = -L; k < L; k += 8) { ctx.beginPath(); ctx.moveTo(k, H / 2); ctx.lineTo(k + 4, H / 2); ctx.lineTo(k + 4 + H, -H / 2); ctx.lineTo(k + H, -H / 2); ctx.fill(); }
+    ctx.restore();
+    ctx.strokeStyle = ATLAS.ink; ctx.lineWidth = 1.5; ctx.strokeRect(-L / 2, -H / 2, L, H);
+    ctx.restore();
+  }
+
+  // Street names set along their road, white halo, the way an atlas letters them.
+  drawNames() {
+    const list = this.state.names;
+    if (!list || !list.length || this.view.scale < 0.5) return;
+    const ctx = this.ctx;
+    ctx.font = "700 13px 'Sofia Sans Condensed', sans-serif";
+    ctx.textBaseline = "middle"; ctx.textAlign = "center";
+    for (const { text, ids } of list) {
+      let best = null;
+      for (const id of ids) {
+        const r = this.byId.get(id);
+        if (!r) continue;
+        for (let i = 1; i < r.pts.length; i++) {
+          const a = this.toScreen(r.pts[i - 1]), b = this.toScreen(r.pts[i]);
+          const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (!best || l > best.l) best = { a, b, l };
+        }
+      }
+      if (!best || best.l < 30) continue;
+      let ang = Math.atan2(best.b[1] - best.a[1], best.b[0] - best.a[0]);
+      if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
+      const x = (best.a[0] + best.b[0]) / 2, y = (best.a[1] + best.b[1]) / 2;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(250,251,249,0.92)"; ctx.lineJoin = "round"; ctx.strokeText(text, 0, -9);
+      ctx.fillStyle = ATLAS.ink; ctx.fillText(text, 0, -9);
+      ctx.restore();
+    }
+    ctx.textAlign = "start";
+  }
+
+  drawAtlasCallout() {
+    const c = this.state.callout;
+    if (!c) return;
+    const r = this.byId.get(c.id);
+    if (!r) return;
+    const [px, py] = this.toScreen(r.pts[Math.floor(r.pts.length / 2)]);
+    if (px < -40 || py < -40 || px > this.w + 40 || py > this.h + 40) return;
+    const ctx = this.ctx;
+    const T = "900 26px 'Sofia Sans Extra Condensed', sans-serif", U = "500 15px 'Sofia Sans Condensed', sans-serif";
+    ctx.font = T; const tw = ctx.measureText(c.title).width;
+    ctx.font = U; const sw = ctx.measureText(c.sub).width;
+    const bw = Math.max(tw, sw) + 24, bh = 60, m = (this.margin ?? 26) + 10;
+    const right = c.side ? c.side === "right" : px < this.w * 0.62;
+    let bx = right ? px + 64 : px - 64 - bw, by = py + (c.below ? 40 : -100);
+    bx = Math.min(Math.max(bx, (this.safeLeft ?? 0) + m), this.w - bw - m);
+    by = Math.min(Math.max(by, m), this.h - bh - m);
+    const ax = bx < px ? bx + bw : bx, ay = by + bh / 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ax, ay);
+    ctx.strokeStyle = ATLAS.ink; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2); ctx.fillStyle = ATLAS.ink; ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = ATLAS.ink; ctx.lineWidth = 1.2; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "start";
+    ctx.fillStyle = c.tone === "cut" ? ATLAS.red : ATLAS.ink; ctx.font = T; ctx.fillText(c.title, bx + 12, by + 29);
+    ctx.fillStyle = ATLAS.ink; ctx.font = U; ctx.fillText(c.sub, bx + 12, by + 48);
   }
 
   // One dot per home. Red when its road has one way out; filled with a ring

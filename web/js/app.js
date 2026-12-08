@@ -38,7 +38,9 @@ async function boot() {
   $("snapshot").textContent = new Date(dump.region.snapshot + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   // Draw the plain road map straight away; Relate loads behind it.
-  map = new RoadMap($("map"), dump);
+  map = new RoadMap($("map"), dump, { theme: "atlas" });
+  map.margin = 18;
+  { const land = map.boxOf([...map.byId.values()].filter((r) => r.in_city).map((r) => r.id)); map.setAtlasGrid([land[0] - 400, land[1] - 400, land[2] + 400, land[3] + 400]); }
   map.onDraw = drawScale;
   map.fitCity();
   wireMap();
@@ -54,8 +56,11 @@ async function boot() {
   // then the map flies to the worst one.
   wirePanel();
   revealOneWayStreets();
-  if (reduceMotion) selectStreet(OPENING_STREET, { fly: false });
-  else setTimeout(() => { if (!current) selectStreet(OPENING_STREET, { fly: true, ms: 1400 }); }, 1100);
+  // A street passed from the front page's index (map.html?street=<key>) opens first.
+  const asked = new URLSearchParams(location.search).get("street");
+  const first = asked && keyToName.has(asked) ? asked : OPENING_STREET;
+  if (reduceMotion) selectStreet(first, { fly: false });
+  else setTimeout(() => { if (!current) selectStreet(first, { fly: true, ms: 1400 }); }, 1100);
 }
 
 async function loadTerrain() {
@@ -63,7 +68,7 @@ async function loadTerrain() {
     const meta = await (await fetch("data/terrain.json")).json();
     const img = new Image();
     img.decoding = "async";
-    img.src = "data/terrain.jpg";
+    img.src = "data/atlas.jpg";
     await img.decode();
     map.setTerrain(img, meta);
   } catch (e) {
@@ -232,7 +237,7 @@ function setMode(mode) {
 }
 
 function clearSelection() {
-  Object.assign(map.state, { select: new Set(), route: new Set(), choke: null, closed: null, cut: new Set(), label: null, callout: null });
+  Object.assign(map.state, { select: new Set(), route: new Set(), choke: null, closed: null, cut: new Set(), label: null, callout: null, pen: null, names: null });
 }
 
 function selectStreet(key, { road = null, junction = null, fly = true, keepLog = false, ms = 420 } = {}) {
@@ -258,12 +263,14 @@ function selectStreet(key, { road = null, junction = null, fly = true, keepLog =
 
   map.state.select = new Set(ids);
   map.state.route = new Set(route?.road_ids || []);
+  map.state.pen = route ? { ids: route.road_ids, p: 1 } : null;
   map.state.choke = stretch ? stretch.outlet : null;
   map.state.callout = stretch ? {
     id: stretch.outlet, title: `${fmt(stretch.homes_behind_outlet)} homes`,
     sub: `behind ${fmt(map.byId.get(stretch.outlet).length_m)} m of ${stretch.outlet_street || "road"}`,
   } : null;
   map.state.label = { text: current.name, ids };
+  map.state.names = [{ text: current.name, ids }];
   if (key) $("q").value = name;
 
   const box = map.boxOf([...ids, ...(route?.road_ids || [])]);
@@ -374,6 +381,7 @@ function toggleClose() {
   if (c.closed != null) {
     c.closed = null;
     map.state.closed = null; map.state.cut = new Set();
+    if (c.route) map.state.pen = { ids: c.route.road_ids, p: 1 };
     if (c.stretch) map.state.callout = { id: c.stretch.outlet, title: `${fmt(c.stretch.homes_behind_outlet)} homes`, sub: `behind ${fmt(map.byId.get(c.stretch.outlet).length_m)} m of ${c.stretch.outlet_street || "road"}` };
     result.innerHTML = "";
     btn.textContent = c.stretch ? "Close that road" : "Close this stretch and check again";
@@ -386,6 +394,7 @@ function toggleClose() {
   c.closed = target;
   map.state.closed = target;
   map.state.cut = new Set(out.road_ids);
+  if (out.cut.length) map.state.pen = null;
   map.state.callout = out.cut.length
     ? { id: target, title: `${fmt(out.homes)} homes cut off`, sub: `${fmt(out.cut.length)} junctions with no road to safety`, tone: "cut" }
     : { id: target, title: "Nobody cut off", sub: "every junction still has another route" };

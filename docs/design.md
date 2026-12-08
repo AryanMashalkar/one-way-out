@@ -125,3 +125,30 @@ applied by hand:
   65 characters.
 - On a phone the map holds the top half of the screen and the story scrolls
   in the bottom half, so the map is never covered.
+
+## Sixth pass: a page from a street atlas
+
+The earlier passes kept polishing a newsroom scrolling story (serif deck on the
+left, map on the right), which is the look every map story ships with. This pass
+ran Impeccable's full flow instead: a product record (`PRODUCT.md`), a concept
+roll (it ran without its online challengers, because the container cannot reach
+impeccable.style), a direction contract in `.impeccable/surfaces/`, and
+`DESIGN.md` written from the built result.
+
+The rolled direction is the spiral-bound street atlas: the object people used
+to find a street before phones. It fits the product exactly. An atlas has a
+street index (the lookup), grid squares (every street gets a reference such as
+H5), a page-turn tab where the map runs off the page, insets and a scale bar.
+The red overprint marks homes with one road out, and the route out is drawn like
+a highlighter pen on the page. The front page and the full map now share it.
+
+- One family, Sofia Sans, in three widths (extra condensed headings, condensed
+  labels, semi condensed reading text). Newsreader and Overpass were retired.
+- The map base is new: flat water, the city tinted lavender inside its limits,
+  20 m contours in brown, no hill shading.
+- The first screen is the mechanism: Panoramic Hill, the 14 m stretch, and a
+  "Close this road" button that runs the Relate query live and shows how long it
+  took.
+- The city's SB 99 table is printed as an atlas index, every one of the 141 rows
+  with its zone, grid square and found or missed mark.
+- Impeccable's detector reports nothing on either page.
