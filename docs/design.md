@@ -152,3 +152,8 @@ a highlighter pen on the page. The front page and the full map now share it.
 - The city's SB 99 table is printed as an atlas index, every one of the 141 rows
   with its zone, grid square and found or missed mark.
 - Impeccable's detector reports nothing on either page.
+
+Then the front page map became interactive: hover any road for its name, click
+it to see its own way out (verdict, grid square, the route in highlighter, the
+homes behind its one stretch), and close that stretch to rerun the Relate query.
+Drag to pan, +/- or a pinch to zoom; the page still scrolls normally.

@@ -157,6 +157,18 @@ export class RoadMap {
     return b;
   }
 
+  hitWhere(px, py, tol, keep) {
+    const [wx, wy] = this.toWorld(px, py), wt = tol / this.view.scale;
+    let best = null, bd = wt;
+    for (let gx = Math.floor((wx - wt) / this.cell); gx <= Math.floor((wx + wt) / this.cell); gx++)
+      for (let gy = Math.floor((wy - wt) / this.cell); gy <= Math.floor((wy + wt) / this.cell); gy++)
+        for (const r of this.grid.get(gx + "," + gy) || []) {
+          if (!keep(r)) continue;
+          for (let i = 1; i < r.pts.length; i++) { const d = segDist(wx, wy, r.pts[i - 1], r.pts[i]); if (d < bd) { bd = d; best = r; } }
+        }
+    return best;
+  }
+
   hit(px, py, tol = 7) {
     const [wx, wy] = this.toWorld(px, py);
     const wt = tol / this.view.scale;
@@ -351,6 +363,10 @@ export class RoadMap {
     this.drawAtlasHomes();
 
     const ids = (set) => [...set].map((id) => this.byId.get(id)).filter(Boolean);
+    if (s.hover != null && this.byId.get(s.hover)) {
+      const hv = this.byId.get(s.hover);
+      this.stroke([hv], ATLAS.grid, lw(7), { alpha: 0.35 });
+    }
     this.drawPen();
     if (s.select.size) {
       const sel = ids(s.select);
@@ -410,7 +426,8 @@ export class RoadMap {
       const [xa] = this.toScreen([g.x0 + c * g.cell, 0]), [xb] = this.toScreen([g.x0 + (c + 1) * g.cell, 0]);
       const x = (Math.max(xa, m) + Math.min(xb, w - m)) / 2;
       if (Math.min(xb, w - m) - Math.max(xa, m) < 18) continue;
-      ctx.fillText(LETTERS[c], x, m / 2 + 1); ctx.fillText(LETTERS[c], x, h - m / 2 + 1);
+      ctx.fillText(LETTERS[c], x, m / 2 + 1);
+      if (!this.showScale || x > m + 14 + this.scaleBar().px + 60) ctx.fillText(LETTERS[c], x, h - m / 2 + 1);
     }
     for (let r = 0; r < g.rows; r++) {
       const [, ya] = this.toScreen([0, g.y0 + r * g.cell]), [, yb] = this.toScreen([0, g.y0 + (r + 1) * g.cell]);

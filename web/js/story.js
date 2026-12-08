@@ -67,6 +67,7 @@ async function main() {
   ready = true;
   wireClose();
   wireLookup();
+  wireMap();
   buildIndex();
   if (current === "hill") { showHill(0); drawPen(); } else scenes[current]?.();
 }
@@ -245,7 +246,7 @@ function lookUp(key) {
     callout: s ? { id: s.outlet, title: `${fmt(s.homes_behind_outlet)} homes`, sub: `behind ${fmt(map.byId.get(s.outlet).length_m)} m of ${s.outlet_street || "road"}` } : null,
   });
   const b = map.boxOf(ids), pad = 300;
-  setView([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], 900, { lookup: true });
+  setView([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], 900, { lookup: true, right: 240 });
 }
 
 function wireX(box) {
@@ -255,6 +256,133 @@ function wireX(box) {
     current = null;
     if (p) go(p.dataset.scene);
   });
+}
+
+/* ---------- The map itself: hover, drag, zoom, click any road ---------- */
+
+function wireMap() {
+  const c = $("#map"), tip = $("#tip");
+  document.querySelector(".stage").classList.add("live");
+  let drag = null, moved = false;
+  const at = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY }; moved = false;
+  });
+  c.addEventListener("pointermove", (e) => {
+    const [px, py] = at(e);
+    if (drag && (e.buttons & 1)) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (moved || Math.hypot(dx, dy) > 5) {
+        if (!moved) c.setPointerCapture(e.pointerId);
+        moved = true; c.classList.add("dragging"); tip.hidden = true;
+        map.pan(dx, dy); drag = { x: e.clientX, y: e.clientY };
+      }
+      return;
+    }
+    const road = e.pointerType === "mouse" ? map.hit(px, py) : null;
+    c.classList.toggle("over-road", !!road);
+    const id = road ? road.id : null;
+    if (map.state.hover !== id) { map.state.hover = id; map.draw(); }
+    if (road) {
+      tip.hidden = false;
+      tip.textContent = road.name || "Unnamed road";
+      tip.style.transform = `translate(${px + 14}px, ${py + 10}px)`;
+    } else tip.hidden = true;
+  });
+  c.addEventListener("pointerup", (e) => {
+    c.classList.remove("dragging");
+    const was = drag; drag = null;
+    if (!was || moved) return;
+    const [px, py] = at(e);
+    let road = map.hit(px, py, e.pointerType === "mouse" ? 8 : 16);
+    if (road && !road.single_route && map.view.scale < 0.45) {
+      // Far out, a click near a red street means that street, not the lane beside it.
+      const near = map.hitWhere(px, py, 14, (r) => r.single_route);
+      if (near) road = near;
+    }
+    if (road) inspect(road);
+  });
+  c.addEventListener("pointerleave", () => { tip.hidden = true; if (map.state.hover != null) { map.state.hover = null; map.draw(); } });
+  // Trackpad pinch and ctrl+wheel zoom the map; a plain wheel still scrolls the page.
+  c.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const [px, py] = at(e);
+    map.zoomAt(px, py, Math.exp(-e.deltaY * 0.01));
+  }, { passive: false });
+  document.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => {
+    map.zoomAt(map.w / 2, map.h / 2, b.dataset.zoom === "in" ? 1.6 : 1 / 1.6);
+  }));
+}
+
+// A clicked road: where its way out is, how many homes depend on it, and a closure to try.
+let picked = null;
+function inspect(road) {
+  const box = $("#answer");
+  const key = nameToKey.get((road.name || "").toLowerCase());
+  const name = road.name || "Unnamed road";
+  const out = road.single_route ? map.byId.get(road.outlet) : null;
+  const start = road.single_route && road.dead_side != null ? road.dead_side : road.a;
+  const route = graph.routeOut(start);
+  picked = { road, out, route, closed: null };
+  const ref = map.refOf(road.pts[Math.floor(road.pts.length / 2)]);
+  const verdict = out
+    ? `<p class="verdict one">One way out.</p><p>${fmt(out.trapped_homes)} homes here depend on ${fmt(out.length_m)} m of ${esc(out.name || "road")}${out.id === road.id ? ", this very stretch" : ""}.</p>`
+    : road.arterial
+      ? `<p class="verdict">Part of the evacuation network.</p><p>A main road: this is where the routes out are going.</p>`
+      : `<p class="verdict">More than one way out.</p><p>Close any one stretch of road and this one can still reach a main road.</p>`;
+  const routeLine = route && !road.arterial ? `<p>The drive out is ${fmt(route.metres)} m, marked in highlighter.</p>` : "";
+  const closeBtn = road.arterial ? "" : `<p><button class="close small" id="pick-close" type="button"><svg width="26" height="11" viewBox="0 0 30 12" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="10.5" fill="#fff" stroke="#161616" stroke-width="1.5"/><path d="M4 11.2 9 0.8h4L8 11.2zM12 11.2 17 0.8h4l-5 10.4zM20 11.2 25 0.8h4l-5 10.4z" fill="#D81E2C"/></svg><span>Close ${out ? "that stretch" : "this road"}</span></button></p><p class="result" id="pick-result" aria-live="polite"></p>`;
+  box.innerHTML = `<button class="x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="#161616" stroke-width="2"/></svg></button>
+    <h3>${esc(name)}<span class="ref">${ref}</span></h3>${verdict}${routeLine}${closeBtn}
+    ${key ? `<p><a href="map.html?street=${encodeURIComponent(key)}">Open ${esc(name)} in the full map</a></p>` : ""}`;
+  box.hidden = false; wireX(box);
+  $("#pick-close")?.addEventListener("click", togglePick);
+
+  current = "lookup";
+  reset("street");
+  const sameStreet = key ? keyRoads.get(key) : [road.id];
+  Object.assign(map.state, {
+    select: new Set(sameStreet), names: [{ text: name, ids: sameStreet }],
+    choke: out ? out.id : null,
+    callout: out ? { id: out.id, side: "left", title: `${fmt(out.trapped_homes)} homes`, sub: `behind ${fmt(out.length_m)} m of ${out.name || "road"}` } : null,
+    pen: route && !road.arterial ? { ids: route.road_ids, p: 1 } : null,
+  });
+  // Fly in when the click came from far out, so the street and its way out are readable.
+  const ids = [...sameStreet, ...(out ? [out.id] : []), ...(route && !road.arterial ? route.road_ids : [])];
+  if (map.view.scale < 0.45) {
+    const b = map.boxOf(ids), pad = 220;
+    setView([b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], 900, { right: 240 });
+  } else map.draw();
+}
+
+function togglePick() {
+  const p = picked, btn = $("#pick-close"), res = $("#pick-result");
+  if (!p) return;
+  const target = p.out ? p.out.id : p.road.id;
+  if (p.closed) {
+    p.closed = null;
+    btn.querySelector("span").textContent = `Close ${p.out ? "that stretch" : "this road"}`;
+    btn.setAttribute("aria-pressed", "false");
+    res.className = "result"; res.textContent = "Open again. The graph itself was never changed.";
+    Object.assign(map.state, { closed: null, cut: new Set(), pen: p.route ? { ids: p.route.road_ids, p: 1 } : null,
+      callout: p.out ? { id: p.out.id, side: "left", title: `${fmt(p.out.trapped_homes)} homes`, sub: `behind ${fmt(p.out.length_m)} m of ${p.out.name || "road"}` } : null });
+  } else {
+    const t0 = performance.now();
+    const r = graph.close([target]);
+    const ms = Math.max(1, Math.round(performance.now() - t0));
+    p.closed = r;
+    btn.querySelector("span").textContent = "Reopen it";
+    btn.setAttribute("aria-pressed", "true");
+    res.className = "result cut";
+    res.innerHTML = r.cut.length
+      ? `<b>${fmt(r.homes)} homes</b> cut off, ${fmt(r.cut.length)} junctions with no road to safety. Relate answered in ${fmt(ms)} ms.`
+      : `Nobody is cut off: every junction still has another road to safety. Relate answered in ${fmt(ms)} ms.`;
+    Object.assign(map.state, { closed: target, cut: new Set(r.road_ids), pen: r.cut.length ? null : map.state.pen,
+      callout: r.cut.length ? { id: target, side: "left", title: `${fmt(r.homes)} homes cut off`, sub: `${fmt(r.cut.length)} junctions with no road to safety`, tone: "cut" } : null });
+  }
+  map.draw();
 }
 
 /* ---------- The index of the city's entries ---------- */
@@ -309,7 +437,7 @@ function reset(mode) {
 }
 
 // Frame a box in the part of the page the inset doesn't cover.
-function setView(box, ms = 1100, { lookup = false } = {}) {
+function setView(box, ms = 1100, { lookup = false, right = 0 } = {}) {
   let left = 0, top = 0;
   const m = map.margin;
   if (!narrow()) {
@@ -317,10 +445,11 @@ function setView(box, ms = 1100, { lookup = false } = {}) {
     left = inset ? inset.getBoundingClientRect().right + 10 : 0;
   }
   map.safeLeft = narrow() ? 0 : left;
-  const w = map.w - left - m, h = map.h - top - m * 2, pad = narrow() ? 30 : 56;
+  if (narrow()) right = 0;
+  const w = map.w - left - m - right, h = map.h - top - m * 2, pad = narrow() ? 30 : 56;
   const s = Math.min((w - pad * 2) / Math.max(box[2] - box[0], 60), (h - pad * 2) / Math.max(box[3] - box[1], 60));
   const scale = Math.min(Math.max(s, 0.02), 1.6);
-  const cx = (box[0] + box[2]) / 2 - (left - m) / 2 / scale;
+  const cx = (box[0] + box[2]) / 2 - (left - m - right) / 2 / scale;
   const cy = (box[1] + box[3]) / 2;
   map.flyTo({ cx, cy, scale }, reduceMotion ? 0 : ms);
 }

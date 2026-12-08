@@ -27,7 +27,10 @@
 </header>
 <div class="answer" id="answer" role="status" hidden></div>
 
-<div class="stage" aria-hidden="true"><canvas id="map"></canvas></div>
+<div class="stage"><canvas id="map" aria-label="Map of Berkeley's roads. Click any road to see its way out."></canvas>
+  <div class="tip" id="tip" hidden></div>
+  <div class="zoom"><button type="button" data-zoom="in" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-zoom="out" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 7h12" stroke="currentColor" stroke-width="2"/></svg></button></div>
+</div>
 
 <main class="pages">
   <section class="page" id="p1" data-scene="hill" data-page="1">
@@ -35,6 +38,7 @@
       <h1><span data-fact="hill_homes">218</span> homes on Panoramic Hill have one road out</h1>
       <p><span data-fact="hill_streets">Six</span> streets wind up the wooded hill above the university stadium. Every one of them leaves through the same <span data-fact="choke_m">14</span> metres of Panoramic Way, marked in red at the bottom of the hill.</p>
       <p>The pink line is the drive out from the top: <span data-fact="route_km">2.1</span> km of switchbacks, and all of it ends there.</p>
+      <p class="hint">Click any road on the map to see its own way out. Drag to move around.</p>
       <div class="act">
         <button class="close" id="close" type="button" disabled><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="10.5" fill="#fff" stroke="#161616" stroke-width="1.5"/><path d="M4 11.2 9 0.8h4L8 11.2zM12 11.2 17 0.8h4l-5 10.4zM20 11.2 25 0.8h4l-5 10.4z" fill="#D81E2C"/></svg><span id="close-label">Close this road</span></button>
         <p class="result" id="close-result" aria-live="polite">Loading the road graph into Relate, in this tab <span class="bar"><i id="bar"></i></span></p>
@@ -54,7 +58,7 @@ RETURN collect(DISTINCT t.id) AS still_safe
   <section class="page" id="p2" data-scene="city" data-page="2">
     <div class="inset">
       <h2><span data-fact="single_homes">2,858</span> homes across the city</h2>
-      <p>Each red mark is a home on a street with one way out. They gather where Berkeley climbs into the hills: dead-end lanes, switchbacks and cul-de-sacs, the streets that burn worst in a wildfire.</p>
+      <p>Each red mark is a home on a street with one way out. Click any red street to see where its one road is. They gather where Berkeley climbs into the hills: dead-end lanes, switchbacks and cul-de-sacs, the streets that burn worst in a wildfire.</p>
       <p>In October 1991 the Oakland Hills fire, a short drive south, destroyed about 3,000 homes and killed 25 people. Some of them were trapped on narrow hill roads.</p>
     </div>
   </section>
