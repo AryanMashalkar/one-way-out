@@ -91,11 +91,12 @@ python3 -m http.server 8000 --directory web
 # open http://localhost:8000
 ```
 
-It shows the whole city, every home as a dot over the hills, then flies to
-Panoramic Way. The four steps along the bottom walk through the finding: the hill
-with one road, closing that road (the 218 homes that lose their way out light
-up), the city's own list, and your street. **How Relate answered this** in the
-side panel shows every query that ran, with its run time.
+The front page is a short scrolling story: the city, Panoramic Hill, its one
+road out, what happens when that road closes (computed live by Relate as you
+scroll), and how the result compares with the city's own list. Every number on
+it is a query run in your tab. **Open the map** at the end (or `map.html`) for
+the full tool: click any road, close any road, and open **How Relate answered
+this** to see every query with its run time.
 
 **Five minutes, in a terminal.** Python 3.10 or newer.
 

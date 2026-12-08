@@ -90,3 +90,20 @@ and the panel scrolls under it.
   14 m of Panoramic Way", which becomes "218 homes cut off" in red when closed.
 - The selected street is drawn as a cased line in its own meaning colour, not a
   hollow outline.
+
+## Fourth pass: a story first
+
+Aryan's note was that the tool page still looked like an AI-made app. The front
+page is now a scrolling news-style story; the tool moved to `map.html`.
+
+- The map is fixed full-screen and the story scrolls over it. Each section moves
+  the map to a scene: the city, the hill, the route out, the closure, the
+  city's list, a street the list misses.
+- Prose is set in Newsreader, a text serif made for reading on screen;
+  headlines, numbers and map labels stay in Overpass. The ground stays cool grey,
+  not cream.
+- Text blocks are flat paper with a single ruled margin, like notes on a
+  printed map. No rounded cards, no shadows.
+- Every number in the copy is filled in by a Relate query in the tab, and the
+  closure in the fourth scene is a real delete-and-reach query run as you
+  scroll to it.
