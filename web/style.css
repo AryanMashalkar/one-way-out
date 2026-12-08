@@ -71,6 +71,9 @@ button, input { font: inherit; color: inherit; }
 .sw.route { border-color: var(--green); border-top-width: 5px; }
 .sw.amber { border-color: var(--amber); border-top-width: 6px; }
 .sw.ink { border-color: var(--ink); border-top-style: dotted; border-top-width: 4px; }
+.dot { display: inline-block; width: 22px; height: 8px; position: relative; }
+.dot::after { content: ""; position: absolute; left: 8px; top: 1px; width: 5px; height: 5px; background: rgb(35 41 45 / 0.45); }
+.dot.cut::after { left: 6px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 1.5px #fff; }
 .scale { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); }
 #scale-bar { display: inline-block; height: 6px; border: 1.5px solid var(--ink); border-top: 0; }
 
@@ -198,6 +201,7 @@ button, input { font: inherit; color: inherit; }
   .map { height: 55vh; height: 55dvh; }
   .panel { border-left: 0; border-top: 1.5px solid var(--ink); overflow: visible; padding: 20px; }
   .key { font-size: 0.75rem; padding: 8px 10px 6px; }
+  .key li:has(.dot) { display: none; }
   .sign { font-size: var(--step-2); }
 }
 

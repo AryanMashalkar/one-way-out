@@ -179,13 +179,14 @@ class AreaIndex:
         return None
 
 
-def attach_homes(net, buildings, areas=None, max_dist_m=120.0):
+def attach_homes(net, buildings, areas=None, max_dist_m=120.0, placed=None):
     """Count each home-like building against the nearest local road vertex.
 
     A building tagged as a home type always counts. An untyped building
     ("yes", most of Berkeley) counts unless it stands inside a retail,
     industrial, campus or school area. Uses a coarse grid so 50k buildings
     snap in seconds. Returns (counted, too_far, skipped_non_residential).
+    Pass a list as `placed` to also get (lat, lon, road id) for every home.
     """
     index = AreaIndex(areas or [])
     cell = 0.002
@@ -218,4 +219,6 @@ def attach_homes(net, buildings, areas=None, max_dist_m=120.0):
             continue
         best[3]["homes"] += 1
         counted += 1
+        if placed is not None:
+            placed.append((lat, lon, best[3]["id"]))
     return counted, far, skipped

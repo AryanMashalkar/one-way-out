@@ -39,6 +39,7 @@ def export(region="berkeley", out=None, log=print):
                            l.emergency_exit AS exit, l.private_drive AS priv, collect(s.key) AS key ORDER BY zone, street""")]
     region_row = list(db.execute("MATCH (g:Region) RETURN g.name AS name, g.snapshot AS snapshot, g.roads_source AS src"))[0]
     boundary = json.loads((ROOT / cfg["boundary"]).read_text())["ring"]
+    homes = export_homes(region, {r[2]: r[2 + ROAD_KEYS.index("homes")] for r in roads})
     doc = {
         "region": dict(region_row),
         "road_keys": ["a", "b"] + ROAD_KEYS,
@@ -46,14 +47,45 @@ def export(region="berkeley", out=None, log=print):
         "roads": roads,
         "streets": streets,
         "listing": listing,
+        "homes": homes,
         "boundary": [[round(a, 5), round(b, 5)] for a, b in boundary],
     }
     out = Path(out or ROOT / "web" / "data" / f"{region}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, separators=(",", ":")))
     log(f"wrote {out} ({out.stat().st_size/1e6:.1f} MB): {len(junctions)} junctions, {len(roads)} roads, "
-        f"{len(streets)} streets, {len(listing)} city rows")
+        f"{len(streets)} streets, {len(listing)} city rows, {len(homes) // 3} home dots")
     return out
+
+
+def export_homes(region, stored_counts):
+    """Every counted home as a dot on the map, tied to the road it was counted
+    on. Re-run from the raw extract with the build's own code, then checked
+    against the per-road counts in the store so the dots and numbers agree."""
+    import gzip
+    from .network import attach_homes, build_network, load_extract
+    cfg = REGIONS[region]
+    net = build_network(load_extract(cfg["roads"]))
+    with gzip.open(cfg["buildings"], "rt") as fh:
+        buildings = json.load(fh)["B"]
+    with gzip.open(cfg["nonresidential"], "rt") as fh:
+        areas = json.load(fh)["areas"]
+    placed = []
+    attach_homes(net, buildings, areas, placed=placed)
+    per_road = {}
+    for _, _, rid in placed:
+        per_road[rid] = per_road.get(rid, 0) + 1
+    bad = [rid for rid, n in stored_counts.items() if (n or 0) != per_road.get(rid, 0)]
+    if bad:
+        raise SystemExit(f"home dots disagree with the store on {len(bad)} roads, e.g. {bad[:5]}")
+    placed.sort(key=lambda h: h[2])
+    # Flat, delta-encoded integers keep 30k dots small: [dlat*1e5, dlon*1e5, road id] ...
+    flat, plat, plon = [], 0, 0
+    for lat, lon, rid in placed:
+        ilat, ilon = round(lat * 1e5), round(lon * 1e5)
+        flat += [ilat - plat, ilon - plon, rid]
+        plat, plon = ilat, ilon
+    return flat
 
 
 if __name__ == "__main__":

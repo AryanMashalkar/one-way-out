@@ -44,6 +44,18 @@ export class RoadMap {
       this.byId.set(r.id, r);
     }
     this.boundary = dump.boundary.map(([la, lo]) => this.project(la, lo));
+    // Homes: delta-encoded [dlat, dlon, road id] triples, one per counted building.
+    const h = dump.homes || [], nh = h.length / 3;
+    this.homeX = new Float32Array(nh); this.homeY = new Float32Array(nh); this.homeRoad = new Int32Array(nh);
+    let la = 0, lo = 0;
+    for (let i = 0; i < nh; i++) {
+      la += h[3 * i]; lo += h[3 * i + 1];
+      const [x, y] = this.project(la / 1e5, lo / 1e5);
+      this.homeX[i] = x; this.homeY[i] = y; this.homeRoad[i] = h[3 * i + 2];
+    }
+    this.homeOne = new Uint8Array(nh);
+    for (let i = 0; i < nh; i++) this.homeOne[i] = this.byId.get(this.homeRoad[i])?.single_route ? 1 : 0;
+    this.terrain = null;
     this.cityBox = bboxOf(this.boundary);
     this.buildGrid();
     this.state = { mode: "street", select: new Set(), route: new Set(), choke: null, closed: null, cut: new Set(),
@@ -52,6 +64,12 @@ export class RoadMap {
     this.dpr = 1;
     this.resize();
     new ResizeObserver(() => { this.resize(); this.draw(); }).observe(canvas);
+  }
+
+  setTerrain(img, meta) {
+    const [x0, y0] = this.project(meta.north, meta.west), [x1, y1] = this.project(meta.south, meta.east);
+    this.terrain = { img, x0, y0, x1, y1 };
+    this.draw();
   }
 
   project(lat, lon) { return [(lon - this.lon0) * this.kx, -(lat - this.lat0) * M_PER_DEG]; }
@@ -184,12 +202,23 @@ export class RoadMap {
     ctx.fillStyle = COLORS.ground;
     ctx.fillRect(0, 0, this.w, this.h);
 
-    // City limits, a shade lighter than the ground.
+    // Terrain: hill shading and 50 m contours, drawn from real elevation data.
+    if (this.terrain) {
+      const t = this.terrain, [ax, ay] = this.toScreen([t.x0, t.y0]), [bx, by] = this.toScreen([t.x1, t.y1]);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(t.img, ax, ay, bx - ax, by - ay);
+    }
+    // Veil everything outside city limits so Berkeley reads first.
+    ctx.beginPath();
+    ctx.rect(0, 0, this.w, this.h);
+    this.boundary.forEach((p, i) => { const [x, y] = this.toScreen(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath();
+    ctx.fillStyle = "rgba(229, 232, 230, 0.55)"; ctx.fill("evenodd");
     ctx.beginPath();
     this.boundary.forEach((p, i) => { const [x, y] = this.toScreen(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.closePath();
-    ctx.fillStyle = COLORS.city; ctx.fill();
-    ctx.strokeStyle = COLORS.kerb; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = COLORS.ink; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.setLineDash([5, 4]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
 
     const vis = this.roads.filter((r) => this.visible(r));
     const lw = (base) => Math.max(base * 0.6, Math.min(base * 2.2, base * Math.sqrt(z / 0.25)));
@@ -214,6 +243,8 @@ export class RoadMap {
       this.stroke(pick(s.cmpFound), COLORS.red, lw(2));
     }
 
+    this.drawHomes();
+
     const ids = (set) => [...set].map((id) => this.byId.get(id)).filter(Boolean);
     if (s.cut.size) this.stroke(ids(s.cut), COLORS.red, lw(4.2));
     if (s.select.size) {
@@ -237,6 +268,33 @@ export class RoadMap {
     }
     this.drawLabel();
     this.onDraw?.();
+  }
+
+  // One dot per home. Red when its road has one way out; filled with a ring
+  // when a closure has just cut it off.
+  drawHomes() {
+    const ctx = this.ctx, s = this.state, v = this.view, z = v.scale;
+    const ox = this.w / 2 - v.cx * z, oy = this.h / 2 - v.cy * z;
+    const r = z < 0.25 ? 0.7 : Math.min(3.2, 0.7 + z * 1.6);
+    const n = this.homeX.length, w = this.w, h = this.h;
+    const red = s.mode === "street" ? s.reveal : 0;
+    const plain = new Path2D(), one = new Path2D(), cut = new Path2D();
+    const rc = Math.max(2.6, r * 1.7);
+    let nCut = 0;
+    for (let i = 0; i < n; i++) {
+      const x = this.homeX[i] * z + ox, y = this.homeY[i] * z + oy;
+      if (x < -6 || y < -6 || x > w + 6 || y > h + 6) continue;
+      if (s.cut.has(this.homeRoad[i])) { nCut++; cut.moveTo(x + rc, y); cut.arc(x, y, rc, 0, Math.PI * 2); }
+      else (this.homeOne[i] && red > 0 ? one : plain).rect(x - r, y - r, r * 2, r * 2);
+    }
+    const dim = s.cut.size ? 0.45 : 1;
+    ctx.fillStyle = COLORS.ink; ctx.globalAlpha = (z < 0.25 ? 0.22 : 0.3) * dim; ctx.fill(plain);
+    ctx.fillStyle = COLORS.red; ctx.globalAlpha = (z < 0.25 ? 0.85 : 0.6) * red * dim; ctx.fill(one);
+    ctx.globalAlpha = 1;
+    if (nCut) {
+      ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke(cut);
+      ctx.fillStyle = COLORS.red; ctx.fill(cut);
+    }
   }
 
   // A ring at the middle of the choke road, so a 14 m stretch is findable at city zoom.

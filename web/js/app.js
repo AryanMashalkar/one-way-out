@@ -42,6 +42,7 @@ async function boot() {
   map.onDraw = drawScale;
   map.fitCity();
   wireMap();
+  loadTerrain();
 
   graph = new Graph(RelateDb, dump);
   const n = await graph.loadAsync((p) => { $("boot-bar").value = p; });
@@ -49,9 +50,25 @@ async function boot() {
   $("boot").classList.add("done");
   $("how-size").textContent = `${fmt(dump.junctions.length)} junctions and ${fmt(n)} roads`;
 
-  revealOneWayStreets();
+  // The one orchestrated moment: the city's single-route streets appear,
+  // then the map flies to the worst one.
   wirePanel();
-  selectStreet(OPENING_STREET, { fly: false });
+  revealOneWayStreets();
+  if (reduceMotion) selectStreet(OPENING_STREET, { fly: false });
+  else setTimeout(() => { if (!current) selectStreet(OPENING_STREET, { fly: true, ms: 1400 }); }, 1100);
+}
+
+async function loadTerrain() {
+  try {
+    const meta = await (await fetch("data/terrain.json")).json();
+    const img = new Image();
+    img.decoding = "async";
+    img.src = "data/terrain.jpg";
+    await img.decode();
+    map.setTerrain(img, meta);
+  } catch (e) {
+    console.warn("terrain layer skipped", e);
+  }
 }
 
 function revealOneWayStreets() {
@@ -191,7 +208,7 @@ function clearSelection() {
   Object.assign(map.state, { select: new Set(), route: new Set(), choke: null, closed: null, cut: new Set(), label: null });
 }
 
-function selectStreet(key, { road = null, junction = null, fly = true, keepLog = false } = {}) {
+function selectStreet(key, { road = null, junction = null, fly = true, keepLog = false, ms = 420 } = {}) {
   if (!keepLog) graph.log = [];
   clearSelection();
   const name = key ? keyToName.get(key) : null;
@@ -221,7 +238,7 @@ function selectStreet(key, { road = null, junction = null, fly = true, keepLog =
   if (box) {
     const target = map.fit(box, 70);
     target.scale = Math.min(target.scale, 1.1);
-    if (fly || (road && map.view.scale < 0.35)) map.flyTo(target);
+    if (fly || (road && map.view.scale < 0.35)) map.flyTo(target, ms);
     else if (!road) { map.view = target; map.draw(); } else map.draw();
   } else map.draw();
 

@@ -65,3 +65,17 @@ and the panel scrolls under it.
 - No rounded card grid, no shadows, no gradient washes.
 - No all-caps eyebrow labels, no middle-dot meta strings, no arrows on buttons,
   no monospace labels outside code.
+
+## Second pass
+
+- Hill shading and 50 m contours under the roads, rendered once from elevation
+  tiles into `web/data/terrain.jpg`. Fire risk in Berkeley is a hills story, and
+  a flat sheet hid that. Light comes from the north-west, the cartographic
+  convention; the bay is the only flat colour.
+- Every counted home is a dot (48,853 in the extract). Grey by default, red when
+  its road has one way out, and a larger red dot with a white ring when a
+  closure has just cut it off. The headline number becomes something you can
+  count on the map.
+- Outside city limits is veiled, so Berkeley reads first.
+- The opening is the one orchestrated moment: the single-route streets appear
+  across the city, then the map flies to Panoramic Way.
