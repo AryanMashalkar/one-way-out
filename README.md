@@ -92,10 +92,10 @@ python3 -m http.server 8000 --directory web
 ```
 
 It shows the whole city, every home as a dot over the hills, then flies to
-Panoramic Way. Press **Close that road** and the 218 homes that lose their way
-out light up. Then try **Compare with the
-city's list**. **How Relate answered this** shows every query that ran, with its
-run time.
+Panoramic Way. The four steps along the bottom walk through the finding: the hill
+with one road, closing that road (the 218 homes that lose their way out light
+up), the city's own list, and your street. **How Relate answered this** in the
+side panel shows every query that ran, with its run time.
 
 **Five minutes, in a terminal.** Python 3.10 or newer.
 

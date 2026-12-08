@@ -249,8 +249,9 @@ export class RoadMap {
     if (s.cut.size) this.stroke(ids(s.cut), COLORS.red, lw(4.2));
     if (s.select.size) {
       const sel = ids(s.select);
-      this.stroke(sel, COLORS.ink, lw(4.6));
-      this.stroke(sel, s.mode === "street" ? COLORS.paper : COLORS.paper, lw(1.6));
+      this.stroke(sel, COLORS.ink, lw(5.2));
+      this.stroke(sel.filter((r) => r.single_route), COLORS.red, lw(2.8));
+      this.stroke(sel.filter((r) => !r.single_route), COLORS.paper, lw(2.4));
     }
     if (s.route.size) {
       const rt = ids(s.route);
@@ -267,6 +268,7 @@ export class RoadMap {
       }
     }
     this.drawLabel();
+    this.drawCallout();
     this.onDraw?.();
   }
 
@@ -310,6 +312,45 @@ export class RoadMap {
       ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5);
       ctx.lineWidth = 2.5; ctx.strokeStyle = COLORS.ink; ctx.stroke();
     }
+  }
+
+  // A cartographer's annotation: a leader line from the choke road to two lines of text.
+  drawCallout() {
+    const c = this.state.callout;
+    if (!c) return;
+    const r = this.byId.get(c.id);
+    if (!r) return;
+    const [px, py] = this.toScreen(r.pts[Math.floor(r.pts.length / 2)]);
+    if (px < -40 || py < -40 || px > this.w + 40 || py > this.h + 40) return;
+    const ctx = this.ctx;
+    ctx.font = "800 22px Overpass, sans-serif";
+    const tw = ctx.measureText(c.title).width;
+    ctx.font = "600 13px Overpass, sans-serif";
+    const sw = ctx.measureText(c.sub).width;
+    const bw = Math.max(tw, sw) + 26, bh = 58;
+    // Put the box on the side with more room, never over the panel edge.
+    const right = px < this.w * 0.6;
+    let bx = right ? px + 70 : px - 70 - bw, by = py - 110;
+    bx = Math.min(Math.max(bx, 12), this.w - bw - 12);
+    by = Math.min(Math.max(by, 90), this.h - bh - 130);
+    const ax = right ? bx : bx + bw, ay = by + bh / 2;
+    ctx.beginPath();
+    ctx.moveTo(px + (right ? 12 : -12), py - 4);
+    ctx.lineTo(ax + (right ? -18 : 18), ay);
+    ctx.lineTo(ax, ay);
+    ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = COLORS.paper;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = c.tone === "cut" ? COLORS.red : COLORS.ink;
+    ctx.fillRect(right ? bx : bx + bw - 4, by, 4, bh);
+    ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5; ctx.strokeRect(bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = c.tone === "cut" ? COLORS.red : COLORS.ink;
+    ctx.font = "800 22px Overpass, sans-serif";
+    ctx.fillText(c.title, bx + 14, by + 28);
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = "600 13px Overpass, sans-serif";
+    ctx.fillText(c.sub, bx + 14, by + 47);
   }
 
   drawLabel() {

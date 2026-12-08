@@ -79,3 +79,14 @@ and the panel scrolls under it.
 - Outside city limits is veiled, so Berkeley reads first.
 - The opening is the one orchestrated moment: the single-route streets appear
   across the city, then the map flies to Panoramic Way.
+
+## Third pass
+
+- The title moved onto the map as a green guide sign, so the first screen is
+  the map and the finding, not a form.
+- A four-step walkthrough along the bottom of the map. It is a real sequence
+  (the hill, close the road, the city's list, your street), so it is numbered.
+- Cartographic callouts: a leader line from the choke road to "218 homes behind
+  14 m of Panoramic Way", which becomes "218 homes cut off" in red when closed.
+- The selected street is drawn as a cased line in its own meaning colour, not a
+  hollow outline.

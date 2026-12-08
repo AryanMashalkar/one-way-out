@@ -18,6 +18,18 @@
     <canvas id="map" tabindex="0" aria-describedby="map-help"></canvas>
     <p id="map-help" class="visually-hidden">Drag or use the arrow keys to move the map, scroll or press plus and minus to zoom, and click a road to check it.</p>
     <div class="tip" id="tip" hidden></div>
+    <header class="brand">
+      <h1><span class="brand-sign">One Way Out</span></h1>
+      <p>Berkeley streets where every route to safety runs through a single road.</p>
+    </header>
+    <nav class="story" aria-label="Walk through the finding">
+      <ol>
+        <li><button type="button" data-step="hill" aria-current="step">The hill with one road</button></li>
+        <li><button type="button" data-step="close">Close that road</button></li>
+        <li><button type="button" data-step="city">Check the city's list</button></li>
+        <li><button type="button" data-step="yours">Find your street</button></li>
+      </ol>
+    </nav>
     <div class="map-tools">
       <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
       <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
@@ -42,11 +54,6 @@
   </section>
 
   <aside class="panel">
-    <header class="masthead">
-      <h1>One Way Out</h1>
-      <p>Berkeley streets where every route to safety runs through a single road.</p>
-    </header>
-
     <div class="modes" role="radiogroup" aria-label="View">
       <label><input type="radio" name="mode" value="street" checked> Check a street</label>
       <label><input type="radio" name="mode" value="compare"> Compare with the city's list</label>

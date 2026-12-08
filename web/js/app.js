@@ -155,7 +155,33 @@ function clickAt(px, py) {
 
 /* ---------- Panel ---------- */
 
+function setStep(step) {
+  document.querySelectorAll(".story button").forEach((b) => {
+    if (b.dataset.step === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  });
+}
+
+function wireStory() {
+  document.querySelectorAll(".story button").forEach((b) => b.addEventListener("click", () => {
+    const step = b.dataset.step;
+    if (step === "hill" || step === "close") {
+      setMode("street");
+      if (current?.key !== OPENING_STREET || current?.road) selectStreet(OPENING_STREET);
+      if (step === "close" && current.closed == null) toggleClose();
+      if (step === "hill" && current.closed != null) toggleClose();
+    } else if (step === "city") {
+      setMode("compare");
+    } else {
+      setMode("street");
+      const q = $("q");
+      q.focus(); q.select();
+    }
+    setStep(step);
+  }));
+}
+
 function wirePanel() {
+  wireStory();
   $("find").addEventListener("submit", (e) => {
     e.preventDefault();
     const raw = $("q").value.trim();
@@ -195,6 +221,7 @@ function setMode(mode) {
   $("key-normal").hidden = mode !== "street";
   $("key-compare").hidden = mode !== "compare";
   map.state.mode = mode;
+  if (mode === "compare") setStep("city");
   if (mode === "compare") {
     graph.log = [];
     clearSelection();
@@ -205,7 +232,7 @@ function setMode(mode) {
 }
 
 function clearSelection() {
-  Object.assign(map.state, { select: new Set(), route: new Set(), choke: null, closed: null, cut: new Set(), label: null });
+  Object.assign(map.state, { select: new Set(), route: new Set(), choke: null, closed: null, cut: new Set(), label: null, callout: null });
 }
 
 function selectStreet(key, { road = null, junction = null, fly = true, keepLog = false, ms = 420 } = {}) {
@@ -226,11 +253,16 @@ function selectStreet(key, { road = null, junction = null, fly = true, keepLog =
   else if (start == null && ids.length) start = map.byId.get(ids[0]).a;
   const route = start != null ? graph.routeOut(start) : null;
 
+  setStep(key === OPENING_STREET && !road ? "hill" : "yours");
   current = { key, name: name || road?.name || "Unnamed road", road, junction, stretch, stretches, city, route, ids, closed: null };
 
   map.state.select = new Set(ids);
   map.state.route = new Set(route?.road_ids || []);
   map.state.choke = stretch ? stretch.outlet : null;
+  map.state.callout = stretch ? {
+    id: stretch.outlet, title: `${fmt(stretch.homes_behind_outlet)} homes`,
+    sub: `behind ${fmt(map.byId.get(stretch.outlet).length_m)} m of ${stretch.outlet_street || "road"}`,
+  } : null;
   map.state.label = { text: current.name, ids };
   if (key) $("q").value = name;
 
@@ -342,6 +374,7 @@ function toggleClose() {
   if (c.closed != null) {
     c.closed = null;
     map.state.closed = null; map.state.cut = new Set();
+    if (c.stretch) map.state.callout = { id: c.stretch.outlet, title: `${fmt(c.stretch.homes_behind_outlet)} homes`, sub: `behind ${fmt(map.byId.get(c.stretch.outlet).length_m)} m of ${c.stretch.outlet_street || "road"}` };
     result.innerHTML = "";
     btn.textContent = c.stretch ? "Close that road" : "Close this stretch and check again";
     map.draw();
@@ -353,8 +386,12 @@ function toggleClose() {
   c.closed = target;
   map.state.closed = target;
   map.state.cut = new Set(out.road_ids);
+  map.state.callout = out.cut.length
+    ? { id: target, title: `${fmt(out.homes)} homes cut off`, sub: `${fmt(out.cut.length)} junctions with no road to safety`, tone: "cut" }
+    : { id: target, title: "Nobody cut off", sub: "every junction still has another route" };
   map.draw();
   btn.textContent = "Reopen it";
+  if (c.key === OPENING_STREET) setStep("close");
   result.innerHTML = out.cut.length
     ? `<div class="result"><p>Closed. Relate now finds <b>${fmt(out.cut.length)} junctions</b> with no road to safety, and <b>${fmt(out.homes)} homes</b> on the streets around them.</p><p class="muted">The road is back in the graph already; the closure only lasted for the query.</p></div>`
     : `<div class="result none"><p>Closed. Every junction can still reach the evacuation network another way.</p></div>`;
