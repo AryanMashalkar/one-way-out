@@ -1,0 +1,11 @@
+{
+  "name": "one-way-out-web",
+  "private": true,
+  "type": "module",
+  "description": "Browser map for One Way Out. No build step: serve web/ as static files.",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --directory web",
+    "test": "node --test tests/web_parity.test.mjs"
+  },
+  "license": "MIT"
+}

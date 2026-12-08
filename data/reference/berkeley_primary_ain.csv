@@ -1,0 +1,142 @@
+zone;street;parcels;exit
+ALB-E006;Acton St;29;No
+ALB-E006;Tevlin St;14;No
+BER-E002;Vincente Ave;2;No
+BER-E003;San Mateo Rd;1;No
+BER-E004;Florida Ave;6;No
+BER-E005;Vermont Ave;11;No
+BER-E007;My Way;8;No
+BER-E007;Rochdale Way;5;No
+BER-E007;Vistamont Ave;20;No
+BER-E007;Woodmont Ct;5;No
+BER-E010;San Mateo Rd;26;No
+BER-E011;Station Pl;5;No
+BER-E011;Vincente Ave;12;No
+BER-E013;Dwight Pl;11;No
+BER-E013;Dwight Way;27;No
+BER-E013;Panoramic Place;2;No
+BER-E013;Panoramic Place;2;Yes
+BER-E013;Panoramic Way;21;No
+BER-E013;Panoramic Way;5;Yes
+BER-E014;Carleton St;2;No
+BER-E016;Martin Ave;4;No
+BER-E016;Middlefield Rd;6;No
+BER-E016;Overlook Rd;10;No
+BER-E016;The Spiral;8;No
+BER-E016;Woodhaven Rd;11;No
+BER-E016;Woodmont Ave;1;No
+BER-E017;Stoddard Way;6;No
+BER-E018;Private Dr Off of Keith Ave;3;No
+BER-E019;Corona Ct;17;No
+BER-E019;Crystal Way;7;No
+BER-E019;High Ct;27;No
+BER-E019;Laurel St;6;No
+BER-E019;Oak St;1;No
+BER-E021;Napa Ave;26;Yes
+BER-E025;Northside Ave;13;No
+BER-E026;Berryman St;3;No
+BER-E026;Buena Ave;6;No
+BER-E026;Grant St;4;No
+BER-E026;Miramonte Ct;9;No
+BER-E026;North St;7;No
+BER-E027;Eunice St;1;No
+BER-E028;Private Drive Off of Arch St;4;No
+BER-E028;Spring Way;10;No
+BER-E029;Codornices Rd;8;No
+BER-E029;El Portal Ct;5;No
+BER-E029;Northgate Ave;14;No
+BER-E029;Ross St;3;No
+BER-E030;Columbia Cir;8;No
+BER-E030;Private Dr Off of Fairlawn Dr;5;No
+BER-E031;Ajax Pl;11;No
+BER-E031;Grizzly Peak Blvd;3;No
+BER-E031;Hill Rd;16;No
+BER-E031;Olympus Ave;6;No
+BER-E031;Private Driveway Off of Summit Rd;4;No
+BER-E031;Summit Rd;21;No
+BER-E032;Buena Vista Way;25;No
+BER-E032;Campus Dr;22;No
+BER-E032;Cedar St;1;No
+BER-E032;Harvard Cir;5;No
+BER-E032;Maybeck Twin Dr;19;No
+BER-E032;Olympus Ave;8;No
+BER-E032;Parnassus Ct;12;No
+BER-E033;Greenwood Commons;4;No
+BER-E033;Hill Ct;10;No
+BER-E033;Ross St;2;No
+BER-E036;Francisco St;14;No
+BER-E036;Lincoln St;15;No
+BER-E036;Short St;24;No
+BER-E036;Virginia Gardens;13;No
+BER-E036;West St;2;No
+BER-E037;Berkeley Way;17;Yes
+BER-E037;California St;5;No
+BER-E037;Delaware St;9;No
+BER-E037;Grant St;8;No
+BER-E037;Grant St;10;Yes
+BER-E037;Mc Gee Ave;5;No
+BER-E038;Bonita Ave;5;Yes
+BER-E040;Cedar St;2;No
+BER-E040;Higard Ave;9;No
+BER-E040;La Vereda Rd;7;No
+BER-E040;Le Conte Ave;6;No
+BER-E040;Leroy Ave;4;No
+BER-E040;Virginia St;3;No
+BER-E046;Acroft Court;11;No
+BER-E046;Action Circle;20;No
+BER-E046;Noth Valley St;14;No
+BER-E046;West St;4;No
+BER-E047;8Th St;10;No
+BER-E051;Poe St;5;No
+BER-E051;Valley St;30;No
+BER-E053;Milvia St;5;Yes
+BER-E058;Arden Rd;14;No
+BER-E058;Canyon Rd;8;No
+BER-E058;Dwight Way;2;No
+BER-E058;Fernwald Rd;6;No
+BER-E058;Hillside Ct;7;No
+BER-E058;Mosswood Ln;3;No
+BER-E058;Mosswood Rd;14;No
+BER-E058;Panoramic Place;3;No
+BER-E058;Panoramic Way;63;No
+BER-E058;Private Drive Off of Panoramic Way;4;No
+BER-E062;Burnett St;36;Yes
+BER-E062;Russell St;10;No
+BER-E062;Sojourner Truth Way;3;No
+BER-E063;Grant St;2;No
+BER-E063;Russell St;10;Yes
+BER-E064;Deakin St;15;Yes
+BER-E064;Ellsworth St;6;Yes
+BER-E064;Fulton St;16;Yes
+BER-E065;Russell St;6;No
+BER-E066;Garber St;4;No
+BER-E066;Tanglewood Rd;5;Yes
+BER-E067;Bateman St;16;No
+BER-E067;Colby St;3;No
+BER-E067;Dana St;5;Yes
+BER-E067;Regent St;10;No
+BER-E067;Webster St;6;No
+BER-E068;Woolsey St;11;Yes
+BER-E069;Fairview St;21;No
+BER-E070;63Rd St;24;Yes
+BER-E070;Harmon St;19;Yes
+BER-E072;Elmwood Ct;10;No
+BER-E072;Lewiston Ave;27;Yes
+BER-E072;Webster St;6;No
+BER-E073;Avalon Ave;12;No
+BER-E073;Claremont Blvd;10;Yes
+BER-E073;Garber St;28;No
+BER-E073;Kelsey St;14;Yes
+BER-E073;Palm Ct;6;No
+BER-E073;Stuart St;8;Yes
+BER-E078;El Camino Real;15;No
+BER-E078;Hillcrest Rd;6;No
+BER-E078;Oak Ridge Rd;31;No
+BER-E078;Private Drive Off of The Uplands;7;No
+OKL-E004;Tanglewood Rd;7;Yes
+OKL-E017;Eton Ct;6;No
+OKL-E017;Mystic Ct;6;No
+OKL-E018;Brookside Ave;15;No
+OKL-E018;Hillcrest Ct;8;No
+OKL-E018;Roslyn Ct;7;No
+OKL-E019;Roble Ct;7;No

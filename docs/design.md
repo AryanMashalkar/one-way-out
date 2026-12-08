@@ -1,0 +1,67 @@
+# Map design notes
+
+The page has one job: answer "does my street have more than one way out?" for a
+Berkeley resident or a judge in under ten seconds, then show what Relate did to
+answer it.
+
+## Where the look comes from
+
+Everything is borrowed from the world the data lives in: road signs and fire maps.
+
+| Token | Hex | Where it comes from | Used for |
+| --- | --- | --- | --- |
+| Survey grey | `#E5E8E6` | the cool margin of a USGS quad sheet | page and map ground |
+| Graphite | `#23292D` | pencil on a planning map | text, local streets |
+| Kerb grey | `#AAB2B5` | unpainted asphalt | local streets far away, rules |
+| Guide-sign green | `#006A4E` | US highway guide signs (MUTCD green) | the evacuation network and the route out |
+| Retardant red | `#C22F57` | Phos-Chek fire retardant | stretches of road with one way out |
+| Caution amber | `#E5A110` | warning-sign yellow | the one road you close in a what-if |
+
+Colour is never decoration. Red always means "one way out", green always means
+"a way to safety", amber always means "the road you closed".
+
+**Type:** Overpass only. It is an open descendant of Highway Gothic, the face on
+US road signs, so the street name in the answer reads like the sign at the end
+of the block. Weights 400, 600 and 800, with tabular figures for counts. Overpass
+Mono appears only inside the Cypher listings, because that is code.
+
+## Layout
+
+```
++---------------------------------------------+--------------------+
+|                                             | One Way Out        |
+|   map: every road in Berkeley, drawn from   | [ Find a street  ] |
+|   the ROAD geometry in the graph            |                    |
+|                                             |  ________________  |
+|   red  = one way out                        | | Panoramic Way  | |  <- the green street sign
+|   green = evacuation network / route out    | |________________| |
+|                                             |  One way out.      |
+|                                             |  218 homes behind  |
+|                                             |  a 14 m stretch    |
+|                                             |  [Close that road] |
+|                                             |  Route out ...     |
+|  scale, zoom                                |  City's table ...  |
+|                                             |  How Relate ...    |
++---------------------------------------------+--------------------+
+```
+
+Left-aligned text, a single column of about 46 characters in the panel. No cards:
+sections are separated by space, not boxes. On a phone the map takes the top 55%
+and the panel scrolls under it.
+
+## Principles
+
+- The street sign is the one loud thing. Everything else is quiet.
+- Every number on screen came from a Cypher query that ran in this tab, and the
+  query is one click away with its run time.
+- One orchestrated moment: when Relate finishes loading, the red streets appear.
+  Nothing else moves unless you touched it. Reduced motion turns it off.
+
+## Checked against the generic defaults
+
+- Ground is a cool grey, not cream, and there is no terracotta.
+- Light page, not a dark page with one neon accent; the accents are three, each
+  with a fixed meaning.
+- No rounded card grid, no shadows, no gradient washes.
+- No all-caps eyebrow labels, no middle-dot meta strings, no arrows on buttons,
+  no monospace labels outside code.

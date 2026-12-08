@@ -1,0 +1,9 @@
+city_spelling;osm_name;note
+Higard Ave;Hilgard Avenue;spelling in the city table
+Leroy Ave;Le Roy Avenue;OSM writes Le Roy as two words
+Action Circle;Acton Circle;spelling in the city table
+Greenwood Commons;Greenwood Common;OSM name is singular
+Noth Valley St;North Valley Street;spelling in the city table
+Sojourner Truth Way;Sojourner Truth Court;OSM names the street Court
+8Th St;Eighth Street;OSM spells out the number
+Parnassus Ct;East Parnassus Court|West Parnassus Court;OSM splits the court in two

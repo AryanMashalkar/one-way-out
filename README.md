@@ -1,0 +1,212 @@
+# One Way Out
+
+**Which homes have only one road to safety?** One Way Out turns OpenStreetMap
+roads into a Relate graph and finds every street in Berkeley, California where
+all routes out run through a single stretch of road. Close that stretch (a fire,
+a fallen tree, a crash) and everyone behind it is stuck.
+
+California's SB 99 makes every city find these "single access" neighbourhoods.
+Berkeley paid consultants for a study in 2024. From open map data alone, One Way
+Out finds **128 of the 141 streets in the city's own table**, covering **1,406 of
+its 1,461 parcels (96%)**, and points to 48 more streets the table does not list.
+
+![Panoramic Way: one way out, 218 homes behind a 14 m stretch](docs/img/panoramic-way.png)
+
+## Use case
+
+For a city planner, a fire department or a resident on a hill street:
+
+- Type a street and get a plain answer: one way out, or more than one.
+- See the exact road segment everyone depends on and how many homes sit behind it.
+- Close any road in a what-if and see which homes lose their way out.
+- Check the city's official list against the map, row by row.
+
+The worst place in Berkeley is the bottom of Panoramic Way. All 218 homes on
+Panoramic Hill (Panoramic Way, Dwight Place, Mosswood Road, Arden Road and more)
+leave through one 14 m piece of road. The city's table lists the same
+neighbourhood (zones BER-E013 and BER-E058).
+
+## How it uses Relate
+
+**Mode: single file.** The whole analysis lives in one Relate store,
+[`store/berkeley.rl`](store/berkeley.rl) (10 MB), committed to this repo.
+
+**Why this mode.** A judge, a city analyst or a CI runner gets the finished graph
+with `git clone`, with no server and no rebuild. The same file feeds every way in:
+the command line, the MCP server for AI agents, the test suite, and the browser
+map's data export. Because a what-if closure runs inside a transaction that is
+rolled back, the file is never changed by a question. The browser map uses
+Relate's other mode: the WebAssembly build runs an in-memory database in your tab,
+loaded from an export of the same file.
+
+**What the graph models.**
+
+```
+(:Junction {id, location: point, safe, arterial, in_city})
+   -[:ROAD {id, name, highway, length_m, homes, geom,
+            bridge, trapped_homes, single_route, outlet}]->(:Junction)
+(:Junction {safe: true})-[:EXIT]->(:Safe)          one sink for "reached safety"
+(:Street {key, name})-[:TOUCHES]->(:Junction)
+(:CityListing {zone, street, parcels, emergency_exit})-[:NAMES]->(:Street)
+(:Region {name, snapshot})
+```
+
+- A **Junction** is a road intersection or dead end, with a `POINT INDEX` on its location.
+- A **ROAD** is the stretch between two junctions, with the homes along it and its
+  shape as an encoded polyline.
+- The evacuation network is the main roads (motorway to tertiary). Their junctions
+  link to a single `:Safe` node, so "can this place reach safety?" is one path query.
+- **CityListing** rows are the city's SB 99 table, linked to the streets they name.
+
+Relate answers the questions in Cypher:
+
+| Question | Relate feature |
+| --- | --- |
+| Is this road the only way out? Delete it in a transaction, then ask whether both ends still have `EXISTS { SHORTEST 1 (j)-[:ROAD\|EXIT]-+(:Safe) }`, then roll back. | quantified path patterns, `SHORTEST`, `EXISTS` subqueries, transactions |
+| Who is behind it? Reach every junction from the dead end with `MATCH SHORTEST 1 (s)-[:ROAD]-*(t)`. | path search as reachability |
+| What is the route out from here? `SHORTEST 1 (j)-[:ROAD\|EXIT]-+(:Safe)` | shortest path |
+| Which junction did you click? `point.distance(j.location, point({...}))` | point index |
+| Does the city agree? Join `CityListing` to `Street` to single-route `ROAD`s. | pattern matching, aggregation |
+
+The analysis loop closes each of the 5,152 local road segments in turn (666 turn
+out to be the only way out for someone). Everything it finds is written back onto
+the `ROAD` relationships, so the answers are in the file.
+
+**Checked twice.** [`onewayout/verify.py`](onewayout/verify.py) rebuilds the
+network from the raw extract in NetworkX, finds bridges with a different
+algorithm, counts homes again, and fails if a single road or home count differs
+from what Relate stored. Today: 666 roads, 6,848 home-closures, full agreement.
+The browser map runs the same Cypher in WebAssembly, and
+[`tests/web_parity.test.mjs`](tests/web_parity.test.mjs) checks that it returns
+the same numbers as the Python CLI.
+
+## Setup and run
+
+**One minute, in a browser.** Open the live map: *(GitHub Pages link goes here
+after the first deploy)*. Or locally:
+
+```sh
+git clone <this repo> && cd one-way-out
+python3 -m http.server 8000 --directory web
+# open http://localhost:8000
+```
+
+It opens on Panoramic Way. Press **Close that road**, then **Compare with the
+city's list**. **How Relate answered this** shows every query that ran, with its
+run time.
+
+**Five minutes, in a terminal.** Python 3.10 or newer.
+
+```sh
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+
+onewayout street "Panoramic Way"
+onewayout close --road 8439          # what-if, rolled back
+onewayout top                         # the roads that strand the most homes
+onewayout near 37.8665 -122.2440      # nearest junction to a point
+onewayout compare                     # rewrites results/berkeley.md
+onewayout verify                      # NetworkX cross-check, about a minute
+onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
+pytest -q                             # 13 tests, about a minute
+node --test tests/web_parity.test.mjs # browser engine parity, Node 22
+```
+
+```text
+$ onewayout street "Panoramic Way"
+ONE WAY OUT  Panoramic Way  (14 segments, 137 homes on this street)
+  only way out: road 8439 on Panoramic Way, 14 m long
+  closing it cuts off 218 homes
+  route out: Panoramic Way -> Dwight Way -> Panoramic Way -> evacuation network (2138 m)
+City of Berkeley SB 99 table:
+  BER-E013  Panoramic Way  5 parcels, possible emergency exit
+  BER-E013  Panoramic Way  21 parcels
+  BER-E058  Private Drive Off of Panoramic Way  4 parcels
+  BER-E058  Panoramic Way  63 parcels
+
+$ onewayout close --road 8439
+Closed 1 road segment(s) in a transaction.
+Cut off from the evacuation network: 23 junctions, 218 homes
+  Panoramic Way                      137 homes
+  Dwight Way                          32 homes
+  Mosswood Road                       16 homes
+  Arden Road                          15 homes
+  Dwight Place                        12 homes
+  Panoramic Place                      6 homes
+Rolled back: the store is unchanged.
+```
+
+**For AI agents.** `onewayout serve-mcp` starts an MCP server over stdio with
+five tools: `check_street`, `check_location`, `simulate_closure`,
+`worst_chokepoints` and a read-only `cypher`. Add it to Claude Desktop or any MCP
+client:
+
+```json
+{ "mcpServers": { "one-way-out": { "command": "onewayout", "args": ["serve-mcp"] } } }
+```
+
+No API keys are needed for anything in this repo.
+
+**Rebuild from raw data** (about a minute): `onewayout build` reads `data/raw/`,
+writes `store/berkeley.rl`, rewrites `results/` and the browser export.
+
+## Where the data lives
+
+| Path | What it is |
+| --- | --- |
+| `store/berkeley.rl` | The Relate store: 6,542 junctions, 8,955 roads, 1,000 streets, 141 city rows, all analysis results. |
+| `data/raw/` | OpenStreetMap extract for Berkeley (roads, 53,248 buildings, city boundary, non-residential areas), taken 8 Dec 2026 through the Overpass API. |
+| `data/reference/berkeley_primary_ain.csv` | The city's SB 99 table: 141 rows, 1,461 parcels, typed in from the report. |
+| `data/reference/street_aliases.csv` | Eight spellings in the city table that differ from OpenStreetMap (for example "Higard Ave" is Hilgard Avenue). |
+| `results/berkeley.md` | The comparison with the city, generated by `onewayout compare`. Row-by-row CSVs sit beside it. |
+| `web/` | The static browser map. `web/data/berkeley.json` is exported from the store; `web/vendor/` is `@relate/relate-wasm` 1.5.0. |
+
+## Results
+
+From [`results/berkeley.md`](results/berkeley.md):
+
+- **128 of 141** rows of the city's table found, **1,406 of 1,461** parcels (96%).
+- Of the 13 rows not found, 6 are private drives, which are not public streets in
+  OpenStreetMap; the rest are streets where OpenStreetMap shows a second way out
+  or a name the map does not use.
+- 157 named streets inside the city have a single-route stretch. 109 are in the
+  city's table and **48 are not**, 7 of them with 10 or more homes.
+- 2,858 of 33,571 homes in Berkeley (8.5%) are on a stretch of road with one way out.
+
+![The city's list against the map](docs/img/compare.png)
+
+## Limits
+
+This is a planning aid, not an evacuation order. In an emergency, follow official
+alerts.
+
+- Homes are OpenStreetMap buildings tagged as homes, plus untagged buildings
+  outside commercial, industrial, school and campus areas. A garage or a shop can
+  still be counted.
+- Service roads and private drives are left out, so a private drive that serves
+  as a second exit is not seen, and homes on private drives are not counted.
+- One-way streets are treated as two-way, as in an evacuation where police
+  direct traffic.
+- Emergency-only exits (gated fire roads, footpaths) are not modelled. The city's
+  table marks some of these; the map shows the mark.
+- The city counts parcels and One Way Out counts buildings, so the numbers are
+  close but never equal.
+
+## Disclosures
+
+- **Started** on 8 Dec 2026, inside the hackathon window. No code was written
+  before that.
+- **AI use.** Built with help from Claude (Anthropic) through Claude Code: data
+  pipeline, Cypher, tests, the browser map and this README. Every number in this
+  README comes from a command in this repo, and the analysis is cross-checked
+  against an independent NetworkX implementation.
+- **Reused code and data.** `@relate/relate-wasm` 1.5.0 (Apache-2.0) is vendored
+  in `web/vendor/`. The Overpass typeface (SIL OFL 1.1) is in `web/fonts/`. Road
+  and building data are © OpenStreetMap contributors under the ODbL. The street
+  table is from the City of Berkeley's *Access Impaired Neighborhood Analysis,
+  SB 99 Report* (KLD Engineering, TR-1380, Feb 2024).
+- Design notes for the map are in [`docs/design.md`](docs/design.md).
+
+## Licence
+
+Code: MIT. Data derived from OpenStreetMap: ODbL 1.0. See [LICENSE](LICENSE).
