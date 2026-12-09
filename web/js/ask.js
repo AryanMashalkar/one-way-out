@@ -1,4 +1,4 @@
-// "Ask the graph": Claude answers plain-English questions by calling the same
+// "Ask the graph": Claude (or Gemini) answers plain-English questions by calling the same
 // Relate queries that run in this tab. The key you paste stays in this tab
 // (sessionStorage) and is sent only to api.anthropic.com.
 
@@ -27,6 +27,39 @@ const TOOLS = [
   { name: "cypher", description: "Read-only Cypher. Labels: Junction(id, location point, safe), ROAD(id, name, homes, bridge, trapped_homes, single_route, outlet, length_m), Street(key, name), CityListing(zone, street, parcels)-[:NAMES]->Street, Safe. Street-[:TOUCHES]->Junction. Junction-[:EXIT]->Safe.",
     input_schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } },
 ];
+
+// Gemini keys (AIza...) work too: same tools, same in-tab queries.
+const GEMINI_MODELS = ["gemini-3.6-flash", "gemini-flash-latest"];
+const GEMINI = (m, key) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+
+function geminiSchema(x) {
+  if (Array.isArray(x)) return x.map(geminiSchema);
+  if (!x || typeof x !== "object") return x;
+  const o = {};
+  for (const [k, v] of Object.entries(x)) if (k !== "default") o[k] = geminiSchema(v);
+  return o;
+}
+
+async function askGemini(key, question, runTool) {
+  const tools = [{ functionDeclarations: TOOLS.map((t) => ({ name: t.name, description: t.description, parameters: geminiSchema(t.input_schema) })) }];
+  const contents = [{ role: "user", parts: [{ text: question }] }];
+  let model = GEMINI_MODELS[0];
+  for (let turn = 0; turn < 10; turn++) {
+    let res = await fetch(GEMINI(model, key), { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, tools }) });
+    if (res.status === 404 && model !== GEMINI_MODELS[1]) { model = GEMINI_MODELS[1]; turn--; continue; }
+    const msg = await res.json();
+    if (!res.ok) throw new Error(msg.error?.message || `HTTP ${res.status}`);
+    const content = msg.candidates?.[0]?.content;
+    if (!content) throw new Error(msg.promptFeedback?.blockReason || "empty answer");
+    contents.push(content);
+    const calls = (content.parts || []).filter((p) => p.functionCall);
+    if (!calls.length) return (content.parts || []).map((p) => p.text || "").join("").trim();
+    contents.push({ role: "user", parts: calls.map((p) => ({ functionResponse: { name: p.functionCall.name,
+      response: { result: runTool(p.functionCall.name, p.functionCall.args || {}) } } })) });
+  }
+  return "Stopped after 10 rounds.";
+}
 
 const WRITES = /\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD|CALL)\b/i;
 
@@ -95,12 +128,26 @@ export function wireAsk(graph, { show } = {}) {
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const key = keyIn.value.trim(), question = qIn.value.trim();
-    if (!key) { out.textContent = "Paste an Anthropic API key first. It stays in this tab."; return; }
+    if (!key) { out.textContent = "Paste an Anthropic or Gemini API key first. It stays in this tab."; return; }
     if (!question) return;
     sessionStorage.setItem("owo-key", key);
     log.replaceChildren(); out.textContent = ""; btn.disabled = true; btn.textContent = "Asking…";
+    const runTool = (name, input) => {
+      const t0 = performance.now();
+      let r;
+      try { r = impl[name] ? impl[name](input) : { error: `unknown tool ${name}` }; }
+      catch (e) { r = { error: String(e.message || e) }; }
+      const ms = Math.round(performance.now() - t0);
+      const li = el("li");
+      li.append(el("code", null, name), el("span", null, ` ${JSON.stringify(input)} (${ms} ms in Relate)`));
+      log.append(li);
+      const road = r?.single_route_stretches?.[0]?.outlet ?? (Array.isArray(r) ? r[0]?.road : null);
+      if (road && show) { try { show(road); } catch { /* the map is optional */ } }
+      return r;
+    };
     const messages = [{ role: "user", content: question }];
     try {
+      if (key.startsWith("AIza")) { out.textContent = await askGemini(key, question, runTool); return; }
       for (let turn = 0; turn < 10; turn++) {
         const res = await fetch(API, {
           method: "POST",
@@ -119,16 +166,7 @@ export function wireAsk(graph, { show } = {}) {
         }
         const results = [];
         for (const c of calls) {
-          const t0 = performance.now();
-          let r;
-          try { r = impl[c.name] ? impl[c.name](c.input || {}) : { error: `unknown tool ${c.name}` }; }
-          catch (e) { r = { error: String(e.message || e) }; }
-          const ms = Math.round(performance.now() - t0);
-          const li = el("li");
-          li.append(el("code", null, c.name), el("span", null, ` ${JSON.stringify(c.input)} (${ms} ms in Relate)`));
-          log.append(li);
-          const road = r?.single_route_stretches?.[0]?.outlet ?? (Array.isArray(r) ? r[0]?.road : null);
-          if (road && show) { try { show(road); } catch { /* the map is optional */ } }
+          const r = runTool(c.name, c.input || {});
           results.push({ type: "tool_result", tool_use_id: c.id, content: JSON.stringify(r).slice(0, 12000) });
         }
         messages.push({ role: "user", content: results });

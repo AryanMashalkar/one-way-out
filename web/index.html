@@ -128,10 +128,10 @@ RETURN collect(DISTINCT t.id) AS still_safe
   <section class="page" id="ask-page" data-scene="city" data-page="5">
     <div class="inset ask">
       <h2>Ask the graph</h2>
-      <p>Claude answers by calling the same Relate queries that run in this tab, and lists every one it ran. Bring your own Anthropic API key: it stays in this tab and goes only to api.anthropic.com.</p>
+      <p>Claude or Gemini answers by calling the same Relate queries that run in this tab, and lists every one it ran. Bring your own Anthropic or Gemini API key: it stays in this tab and goes only to that provider.</p>
       <form id="ask">
-        <label for="ask-key">Anthropic API key</label>
-        <input id="ask-key" type="password" autocomplete="off" placeholder="sk-ant-...">
+        <label for="ask-key">Anthropic or Gemini API key</label>
+        <input id="ask-key" type="password" autocomplete="off" placeholder="sk-ant-... or AIza...">
         <label for="ask-q">Question</label>
         <textarea id="ask-q" rows="3">A fire starts just below Panoramic Hill. Who is cut off, and which single road matters most?</textarea>
         <p class="tries">
