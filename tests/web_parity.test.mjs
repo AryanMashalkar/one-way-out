@@ -50,3 +50,11 @@ test("point index finds the nearest junction", () => {
   const near = g.nearest(37.86653, -122.24276);
   assert.ok(near && near.d < 20);
 });
+
+test("a fire below Panoramic Hill strands the same homes as the CLI", () => {
+  const f = g.fire(37.867, -122.251, 400);
+  assert.equal(f.burned.length, 99);
+  assert.equal(f.homesInFire, 461);
+  assert.equal(f.homesStranded, 121);
+  assert.equal(g.run("MATCH ()-[r:ROAD]->() RETURN count(r) AS n").rows[0].n, 8955);
+});

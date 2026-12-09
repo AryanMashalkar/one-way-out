@@ -46,6 +46,12 @@ def build_server(region="berkeley"):
     async def simulate_closure(road_ids: list[int] | None = None, street: str | None = None) -> dict:
         return Q.close(db, road_ids=road_ids, street_name=street)
 
+    @srv.tool(description="What if a wildfire starts here? Closes every road within radius_m of the "
+                          "point (found through the point index) and returns the homes inside the fire "
+                          "and the homes outside it that lose every route to safety. Rolled back.")
+    async def simulate_fire(latitude: float, longitude: float, radius_m: float = 400) -> dict:
+        return Q.fire(db, latitude, longitude, radius_m)
+
     @srv.tool(description="The road segments whose single closure strands the most homes.")
     async def worst_chokepoints(limit: int = 10) -> list:
         return Q.top(db, limit)

@@ -143,6 +143,47 @@ def close(db, road_ids=None, street_name=None):
         db.autocommit = prev
 
 
+IN_FIRE = """
+MATCH (j:Junction)
+WHERE point.distance(j.location, point({latitude: $lat, longitude: $lon})) < $radius
+MATCH (j)-[r:ROAD]-()
+RETURN collect(DISTINCT j.id) AS junctions, collect(DISTINCT r.id) AS roads
+"""
+
+
+def fire(db, lat, lon, radius_m=400):
+    """A fire closes every road in its path, not one. Finds the junctions inside
+    the circle through the point index, closes every road touching them in one
+    transaction, and asks which junctions outside the fire lose every route to
+    safety. Rolled back: the store is never changed."""
+    f = list(db.execute(IN_FIRE, {"lat": lat, "lon": lon, "radius": radius_m}))[0]
+    burned, inside = f["roads"], set(f["junctions"])
+    if not burned:
+        return {"roads_burned": 0, "homes_in_fire": 0, "homes_stranded_outside": 0, "streets_stranded": []}
+    prev = db.autocommit
+    db.autocommit = False
+    try:
+        before = set(list(db.execute(REACHABLE))[0]["ids"])
+        db.execute("MATCH ()-[r:ROAD]->() WHERE r.id IN $ids DELETE r", {"ids": burned})
+        after = set(list(db.execute(REACHABLE))[0]["ids"])
+        cut = sorted(before - after - inside)
+    finally:
+        db.rollback()
+        db.autocommit = prev
+    in_fire = list(db.execute("MATCH ()-[r:ROAD]->() WHERE r.id IN $ids RETURN sum(r.homes) AS h", {"ids": burned}))[0]["h"] or 0
+    stranded = [h for h in db.execute("""
+        MATCH (j:Junction)-[r:ROAD]-()
+        WHERE j.id IN $cut AND NOT r.id IN $burned
+        WITH DISTINCT r
+        RETURN coalesce(nullif(r.name, ''), '(unnamed)') AS street, sum(r.homes) AS homes
+        ORDER BY homes DESC""", {"cut": cut, "burned": burned}) if h["homes"] > 0] if cut else []
+    return {"centre": {"latitude": lat, "longitude": lon}, "radius_m": radius_m,
+            "roads_burned": len(burned), "homes_in_fire": in_fire,
+            "junctions_stranded_outside": len(cut),
+            "homes_stranded_outside": sum(h["homes"] for h in stranded),
+            "streets_stranded": stranded, "store_changed": False}
+
+
 def top(db, limit=10, in_city=True):
     """The single road segments whose closure strands the most homes."""
     return list(db.execute("""

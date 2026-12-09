@@ -100,6 +100,18 @@ def cmd_close(a):
     print("Rolled back: the store is unchanged.")
 
 
+def cmd_fire(a):
+    r = Q.fire(_db(a.region), a.lat, a.lon, a.radius)
+    if _out(r, a.json):
+        return
+    print(f"Fire {a.radius * 2:.0f} m across at {a.lat}, {a.lon}: {r['roads_burned']} roads burn, "
+          f"{r['homes_in_fire']} homes on them.")
+    print(f"Outside the fire, {r['homes_stranded_outside']} more homes lose every road to safety.")
+    for s in r["streets_stranded"][:10]:
+        print(f"  {s['street']:<32} {s['homes']:>5} homes")
+    print("Rolled back: the store is unchanged.")
+
+
 def cmd_top(a):
     rows = Q.top(_db(a.region), a.limit)
     if _out(rows, a.json):
@@ -161,6 +173,9 @@ def main(argv=None):
     p = sub.add_parser("close", help="what-if road closure (rolled back)")
     p.add_argument("--road", type=int, action="append"); p.add_argument("--street")
     p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_close)
+    p = sub.add_parser("fire", help="what-if wildfire: close every road in a circle (rolled back)")
+    p.add_argument("lat", type=float); p.add_argument("lon", type=float)
+    p.add_argument("--radius", type=float, default=400); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_fire)
     p = sub.add_parser("top", help="road segments that strand the most homes")
     p.add_argument("--limit", type=int, default=10); p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_top)

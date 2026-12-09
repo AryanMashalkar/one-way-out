@@ -62,3 +62,13 @@ def test_unknown_street_suggests_names(db):
     r = Q.street(db, "Panoramic")
     assert r["found"] is False
     assert "Panoramic Way" in r["did_you_mean"]
+
+
+def test_fire_below_panoramic_hill(db):
+    from onewayout import queries as Q
+    r = Q.fire(db, 37.867, -122.251, 400)
+    assert r["roads_burned"] == 99
+    assert r["homes_in_fire"] == 461
+    assert r["homes_stranded_outside"] == 121
+    assert r["streets_stranded"][0]["street"] == "Panoramic Way"
+    assert Q.close(db, road_ids=[8439])["homes_cut_off"] == 218, "the store is unchanged"
