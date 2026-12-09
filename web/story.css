@@ -265,3 +265,23 @@ strong { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Paradise backtest page: a wider inset holding the ridge drawing */
+.inset.ridge { width: min(40rem, 52vw); }
+.inset.ridge figure { margin: 0.4rem 0 0.9rem; }
+.inset.ridge img { display: block; width: auto; max-width: 100%; max-height: 50vh; height: auto; border: 1px solid var(--ink); background: #FAFBF9; }
+.inset.ridge figcaption { margin-top: 0.4rem; font-size: 0.85rem; }
+@media (max-width: 760px) { .inset.ridge { width: auto; } }
+
+/* Ask the graph */
+.inset.ask { width: min(36rem, 46vw); }
+#ask { display: grid; gap: 0.35rem; margin: 0.6rem 0 0.8rem; }
+#ask label { font-weight: 700; font-size: 0.85rem; }
+#ask input, #ask textarea { font: inherit; padding: 0.45rem 0.55rem; border: 1.5px solid var(--ink); background: var(--white); color: var(--ink); resize: vertical; }
+#ask input:focus-visible, #ask textarea:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+#ask .tries { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.3rem; }
+#ask button[type=submit] { justify-self: start; }
+.ask-log { margin: 0 0 0.6rem; padding-left: 1.3rem; font-size: 0.85rem; max-height: 9rem; overflow: auto; }
+.ask-log code { font-weight: 700; }
+.ask-answer { white-space: pre-wrap; max-height: 16rem; overflow: auto; }
+@media (max-width: 760px) { .inset.ask { width: auto; } }

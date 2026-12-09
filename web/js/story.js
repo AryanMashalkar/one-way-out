@@ -3,6 +3,7 @@
 import init, { RelateDb } from "../vendor/relate.js";
 import { Graph } from "./graph.js";
 import { RoadMap } from "./map.js";
+import { wireAsk } from "./ask.js";
 
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -69,6 +70,7 @@ async function main() {
   wireLookup();
   wireMap();
   buildIndex();
+  wireAsk(graph, { show: (id) => { const r = map.byId.get(id); if (r) inspect(r); } });
   if (current === "hill") { showHill(0); drawPen(); } else scenes[current]?.();
 }
 

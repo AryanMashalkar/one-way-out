@@ -206,3 +206,69 @@ def split_download(path):
         {"name": b["name"], "osm_relation": b["osm_relation"], "source": "OpenStreetMap (ODbL)",
          "ring": b["ring"]}))
     return d["source"], d["taken"]
+
+
+def _decode(s, precision=5):
+    coords, i, lat, lon, f = [], 0, 0, 0, 10 ** precision
+    while i < len(s):
+        vals = []
+        for _ in range(2):
+            shift = result = 0
+            while True:
+                b = ord(s[i]) - 63
+                i += 1
+                result |= (b & 0x1F) << shift
+                shift += 5
+                if b < 0x20:
+                    break
+            vals.append(~(result >> 1) if result & 1 else result >> 1)
+        lat += vals[0]
+        lon += vals[1]
+        coords.append((lat / f, lon / f))
+    return coords
+
+
+def svg(db=None, out=ROOT / "web/data/paradise.svg"):
+    """Draw the ridge for the web page: every road, the single-route ones in
+    red, the town limits, and the road-disjoint routes off the ridge in pink."""
+    own = db is None
+    if own:
+        db = relate.connect(str(REGIONS["paradise"]["store"]), read_only=True)
+    routes = relate_routes(db)
+    on_route = {rid for r in routes for rid in r["road_ids"]}
+    roads = list(db.execute("MATCH ()-[r:ROAD]->() RETURN r.id AS id, r.geom AS g, r.arterial AS art, "
+                            "coalesce(r.single_route, false) AND r.in_city AS sr"))
+    ring = json.load(open(REGIONS["paradise"]["boundary"]))["ring"]
+    if own:
+        db.close()
+    s, w, n, e = 39.70, -121.72, 39.86, -121.53  # the frame drawn
+    W = 640
+    k = W / (e - w)
+    H = round((n - s) * k * 1.3)  # 1 / cos(39.8 deg): metres per degree, roughly
+
+    def xy(lat, lon):
+        return f"{(lon - w) * k:.0f},{(n - lat) * k * 1.3:.0f}"
+
+    def path(cs):
+        pts = [xy(*c) for c in cs]
+        pts = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+        return "M" + "L".join(pts)
+
+    grey, red, pink = [], [], []
+    for r in roads:
+        d = path(_decode(r["g"]))
+        (pink if r["id"] in on_route else red if r["sr"] else grey).append((d, r["art"]))
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {round(H)}" role="img" '
+             'aria-label="The Paradise ridge: every road, the single-route roads in red, and the separate routes off the ridge highlighted">',
+             f'<rect width="{W}" height="{H}" fill="#FAFBF9"/>',
+             f'<path d="{path(ring)}Z" fill="#EEE9F6" stroke="#3D6FB6" stroke-width="1.4" stroke-dasharray="7 3 1.5 3"/>',
+             '<g fill="none" stroke-linecap="round" stroke-linejoin="round">']
+    parts.append('<g stroke="rgba(255,46,147,.42)" stroke-width="9" style="mix-blend-mode:multiply">'
+                 + "".join(f'<path d="{d}"/>' for d, _ in pink) + "</g>")
+    parts.append('<g stroke="#9a9a96">' + "".join(
+        f'<path d="{d}" stroke-width="{1.6 if a else 0.7}"/>' for d, a in grey) + "</g>")
+    parts.append('<g stroke="#D81E2C" stroke-width="1.1">' + "".join(f'<path d="{d}"/>' for d, _ in red) + "</g>")
+    parts.append('<g stroke="#161616" stroke-width="1.6">' + "".join(f'<path d="{d}"/>' for d, _ in pink) + "</g>")
+    parts.append("</g></svg>")
+    out.write_text("".join(parts))
+    return out

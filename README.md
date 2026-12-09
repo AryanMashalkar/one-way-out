@@ -153,7 +153,13 @@ is opened read-only. Add it to Claude Desktop, Claude Code or any MCP client:
 { "mcpServers": { "one-way-out": { "command": "onewayout", "args": ["serve-mcp"] } } }
 ```
 
-**Ask in plain English** (optional, needs an Anthropic credential). `onewayout
+**Ask in plain English, in the browser.** The live page ends with an *Ask the
+graph* box: paste your own Anthropic API key (it stays in the tab and goes only
+to api.anthropic.com) and Claude answers by calling the same Relate queries that
+run in the tab, listing each one with its run time. The map flies to the road
+it found.
+
+**Ask in plain English, in a terminal** (optional, needs an Anthropic credential). `onewayout
 ask` is a small agent: it starts that same MCP server, gives its tools to Claude
 (`claude-opus-5-5`), and prints every tool call so you can see which query each
 number came from.
@@ -230,7 +236,9 @@ in [`results/paradise.md`](results/paradise.md)). No fire data goes in.
   segments (63%) have a single road to a through road. Inside Berkeley's city
   limits the same count is 10%.
 
-Run `onewayout --region paradise exits` to recompute it in under a second.
+Run `onewayout --region paradise exits` to recompute it in under a second. The
+live page draws the ridge with its 8 routes (`web/data/paradise.svg`, made by
+`onewayout.ridge.svg()`).
 Home counts are left out: OpenStreetMap today maps only a fraction of the
 buildings that stood in 2018.
 

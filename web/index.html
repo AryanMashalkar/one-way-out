@@ -113,6 +113,39 @@ RETURN collect(DISTINCT t.id) AS still_safe
     </div>
   </section>
 
+  <section class="page" id="paradise" data-scene="extra" data-page="4">
+    <div class="inset ridge">
+      <h2>The same question, asked of Paradise</h2>
+      <p>In November 2018 the Camp Fire burned through Paradise, California, and 85 people died. The same code, given only the map of the ridge, finds <b>8</b> separate roads out of town. NIST&rsquo;s study of the evacuation counts five main routes, and fire closed every one of them that morning.</p>
+      <figure>
+        <img src="data/paradise.svg" width="640" height="710" alt="The Paradise ridge. The town limits are shaded. Inside them, a dense red mesh of streets with only one way out. Eight pink routes leave town: two down Skyway to the southwest, Honey Run, Neal, Clark and Pentz to the south, and two up the ridge to the north and east.">
+        <figcaption>Pink: the 8 routes off the ridge, no two sharing a road. Red: streets inside the town with one way out.</figcaption>
+      </figure>
+      <p><b>63%</b> of Paradise&rsquo;s local road segments have one way out. Inside Berkeley&rsquo;s city limits it is <b>10%</b>.</p>
+    </div>
+  </section>
+
+  <section class="page" id="ask-page" data-scene="city" data-page="5">
+    <div class="inset ask">
+      <h2>Ask the graph</h2>
+      <p>Claude answers by calling the same Relate queries that run in this tab, and lists every one it ran. Bring your own Anthropic API key: it stays in this tab and goes only to api.anthropic.com.</p>
+      <form id="ask">
+        <label for="ask-key">Anthropic API key</label>
+        <input id="ask-key" type="password" autocomplete="off" placeholder="sk-ant-...">
+        <label for="ask-q">Question</label>
+        <textarea id="ask-q" rows="3">A fire starts just below Panoramic Hill. Who is cut off, and which single road matters most?</textarea>
+        <p class="tries">
+          <button type="button" class="plainbtn" data-ask="Which five roads in Berkeley strand the most homes if they close?">Worst roads</button>
+          <button type="button" class="plainbtn" data-ask="Does Grizzly Peak Boulevard have more than one way out? What does the city's SB 99 table say?">Grizzly Peak</button>
+          <button type="button" class="plainbtn" data-ask="If Dwight Way closed completely, which streets lose their only way out?">Close Dwight Way</button>
+        </p>
+        <button type="submit" class="go">Ask</button>
+      </form>
+      <ol id="ask-log" class="ask-log" aria-live="polite"></ol>
+      <p id="ask-answer" class="ask-answer" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section class="page back" id="p5" data-scene="city" data-page="5">
     <div class="inset">
       <h2>Look up any street</h2>
