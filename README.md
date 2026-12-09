@@ -115,7 +115,7 @@ onewayout fire 37.867 -122.251        # what-if wildfire, 400 m radius, rolled b
 onewayout compare                     # rewrites results/berkeley.md
 onewayout verify                      # NetworkX cross-check, about a minute
 onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
-pytest -q                             # 16 tests (1 needs a scratch Neo4j), about two minutes
+pytest -q                             # 18 tests (1 needs a scratch Neo4j), about two minutes
 node --test tests/web_parity.test.mjs # browser engine parity, Node 22
 ```
 
@@ -190,6 +190,14 @@ Cypher queries on both engines and prints whether the answers match; they do.
 ![The roads behind Panoramic Way's one way out, in Neo4j Browser after push-neo4j](docs/img/neo4j-browser-panoramic.png)
 
 Apart from `ask` and `push-neo4j`, nothing in this repo needs a key or a server.
+
+**Any California city.** `onewayout fetch "Mill Valley"` finds the city's
+boundary in OpenStreetMap, fetches its roads, buildings and land use through
+Overpass, builds `store/mill-valley.rl` and prints the roads that strand the
+most homes. Every other command then takes `--region mill-valley`. (There is
+no city SB 99 table to compare against, so `compare` only runs for Berkeley.)
+If the public Overpass servers are busy, save the response and pass
+`--from-file`.
 
 **Rebuild from raw data** (about a minute): `onewayout build` reads `data/raw/`,
 writes `store/berkeley.rl`, rewrites `results/` and the browser export.

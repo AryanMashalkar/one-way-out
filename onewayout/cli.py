@@ -12,6 +12,7 @@
     onewayout query "MATCH ... RETURN ..."  read-only Cypher against the store
     onewayout export-web                    write the browser map's graph dump from the store
     onewayout serve-mcp                     MCP server for AI agents (stdio)
+    onewayout fetch "Mill Valley"           build a store for any California city from OpenStreetMap
     onewayout --region paradise exits       Camp Fire backtest: how many separate roads lead off the ridge
     onewayout push-neo4j                    copy the store into Neo4j or AuraDB (reads NEO4J_URI, NEO4J_PASSWORD)
     onewayout ask "..."                     plain-English question, answered by Claude through the MCP tools
@@ -170,6 +171,11 @@ def cmd_ask(a):
     agent.main(" ".join(a.question), a.region)
 
 
+def cmd_fetch(a):
+    from . import fetch
+    fetch.main(" ".join(a.city), a.from_file)
+
+
 def cmd_exits(a):
     from . import ridge
     if a.region != "paradise":
@@ -210,6 +216,9 @@ def main(argv=None):
     sub.add_parser("serve-mcp", help="MCP server over stdio").set_defaults(fn=cmd_serve_mcp)
     p = sub.add_parser("ask", help="ask a question in plain English (Claude + the MCP tools)")
     p.add_argument("question", nargs="+"); p.set_defaults(fn=cmd_ask)
+    p = sub.add_parser("fetch", help='build a store for any California city: onewayout fetch "Mill Valley"')
+    p.add_argument("city", nargs="+"); p.add_argument("--from-file", help="a saved Overpass response")
+    p.set_defaults(fn=cmd_fetch)
     sub.add_parser("exits", help="Camp Fire backtest: road-disjoint routes off the Paradise ridge").set_defaults(fn=cmd_exits)
     p = sub.add_parser("push-neo4j", help="copy the store into Neo4j / AuraDB (NEO4J_URI, NEO4J_PASSWORD)")
     p.add_argument("--wipe", action="store_true", help="first remove what an earlier push wrote")

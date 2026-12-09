@@ -47,6 +47,30 @@ REGIONS = {
     },
 }
 
+
+
+def load_regions():
+    """Cities added with `onewayout fetch`, recorded in data/regions.json."""
+    path = ROOT / "data/regions.json"
+    if not path.exists():
+        return {}
+    out = {}
+    for key, r in json.loads(path.read_text()).items():
+        out[key] = {
+            "roads": ROOT / f"data/raw/{key}_roads.osm.json.gz",
+            "buildings": ROOT / f"data/raw/{key}_buildings.osm.json.gz",
+            "store": ROOT / r["store"],
+            "listing": None,
+            "aliases": None,
+            "boundary": ROOT / f"data/raw/{key}_boundary.json",
+            "nonresidential": ROOT / f"data/raw/{key}_nonresidential_areas.osm.json.gz",
+            "label": r["label"],
+        }
+    return out
+
+
+REGIONS.update(load_regions())
+
 SCHEMA = [
     "CREATE INDEX junction_id IF NOT EXISTS FOR (j:Junction) ON (j.id)",
     "CREATE POINT INDEX junction_location IF NOT EXISTS FOR (j:Junction) ON (j.location)",

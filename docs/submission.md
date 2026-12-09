@@ -16,6 +16,7 @@ Record the live page (https://aryanmashalkar.github.io/one-way-out/) at 1440 x 9
 | 1:10 | "Then I checked it against the city's own list: 128 of 141 entries, 96 percent of parcels, from open map data alone. Plus 48 streets the list leaves out." | Scroll to the comparison and the index page. |
 | 1:18 | "I ran the same code on Paradise, before the 2018 Camp Fire. Sixty-three percent of its streets have one way out. In Berkeley it's ten." | Terminal: `onewayout --region paradise exits`. |
 | 1:22 | "The same graph file is an MCP server, so an AI agent can ask it, with every number coming from a query." | Terminal: `onewayout ask "A fire starts just below Panoramic Hill. Who is cut off, and which single road matters most?"` Let the tool calls scroll. |
+| 1:34 | "Ask it in the browser, too." | Live page, *Ask the graph*: press Ask; the tool calls list, the map flies to the road. |
 | 1:37 | "And one command copies it into Neo4j, and checks that both engines give the same answers." | Terminal: `onewayout push-neo4j --wipe` ending in four "same" lines, then Neo4j Browser on the Panoramic Way graph. |
 | 1:48 | "One Way Out. Find the road your street can't lose." | Back to page 1. End card: the live link and the repo. |
 
@@ -38,6 +39,7 @@ In a wildfire, a street with one way out is a trap. California's SB 99 now asks 
 - `onewayout ask "..."`: Claude answers plain-English questions through those MCP tools and shows every tool call it made.
 - `onewayout push-neo4j`: copies the whole graph into Neo4j or AuraDB with a point index, then runs the same Cypher on both engines to prove the copy gives the same answers.
 
+- `onewayout fetch "Any Town"` builds the same graph for any California city from OpenStreetMap in one command.
 - Backtests the method on Paradise, where the 2018 Camp Fire trapped evacuees: from the map alone it finds the town's ways off the ridge (Skyway, Clark, Pentz, Neal, Honey Run, upper Skyway; NIST counts five egress arteries, all closed by fire that day) and shows 63% of Paradise's local road segments have one way out, against 10% in Berkeley.
 
 ### How I built it
@@ -58,7 +60,7 @@ OpenStreetMap roads and buildings for Berkeley go into a single-file Relate stor
 How far a property graph and a handful of path queries go on a real civic question, and how much easier a result is to trust when the query is shown next to the answer.
 
 ### What's next
-`onewayout fetch` for any California city through Overpass, emergency-only exits from the city's data, one-way streets for traffic direction, and parcel counts from county data.
+Emergency-only exits from the city's data, one-way streets for traffic direction, and parcel counts from county data.
 
 ### Built with
 relate, relate-wasm, neo4j, cypher, python, networkx, mcp, claude, javascript, openstreetmap, overpass-api, github-actions
