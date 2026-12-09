@@ -29,6 +29,7 @@
 
 <div class="stage"><canvas id="map" aria-label="Map of Berkeley's roads. Click any road to see its way out."></canvas>
   <div class="tip" id="tip" hidden></div>
+  <button class="fire-tool" id="fire-tool" type="button" aria-pressed="false" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#D81E2C" stroke-width="2" stroke-dasharray="4 2.5"/><circle cx="8" cy="8" r="2" fill="#D81E2C"/></svg><span>Drop a fire</span></button>
   <div class="zoom"><button type="button" data-zoom="in" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-zoom="out" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 7h12" stroke="currentColor" stroke-width="2"/></svg></button></div>
 </div>
 
@@ -68,6 +69,15 @@ RETURN collect(DISTINCT t.id) AS still_safe
       <h2>Every road, asked the same question</h2>
       <p>One Way Out closes each of Berkeley's <span data-fact="local_roads">5,152</span> local road segments in turn and asks the graph which junctions can still reach a main road. <span data-fact="bridges">666</span> segments turn out to be someone's only way out.</p>
       <p>A second program, written separately with NetworkX, checks every answer. The two agree on every road and every home.</p>
+    </div>
+  </section>
+
+  <section class="page" id="fire" data-scene="fire" data-page="2">
+    <div class="inset">
+      <h2>What if a fire starts?</h2>
+      <p>Fires don't close one road. They close every road in their path. Here a fire 800 metres across starts below the hill. Relate finds every junction inside it through its point index, closes all their roads at once, and asks again who can still get out.</p>
+      <p>The homes marked red outside the circle are not in the fire, but their only road runs through it.</p>
+      <p><button class="close" id="fire-own" type="button"><span>Start a fire somewhere else</span></button></p>
     </div>
   </section>
 

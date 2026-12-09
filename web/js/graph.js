@@ -40,11 +40,21 @@ export const Q = {
     ORDER BY d LIMIT 1`,
 
   // Every junction that can still reach safety.
+  // Every road with an end inside a fire circle, found through the junctions' point index.
+  inFire: `MATCH (j:Junction)
+    WHERE point.distance(j.location, point({latitude: $lat, longitude: $lon})) < $radius
+    MATCH (j)-[r:ROAD]-()
+    RETURN collect(DISTINCT j.id) AS junctions, collect(DISTINCT r.id) AS roads`,
+
   reachable: `MATCH (s:Safe)
     MATCH SHORTEST 1 (s)-[:ROAD|EXIT]-*(t:Junction)
     RETURN collect(DISTINCT t.id) AS ids`,
 
   closeRoad: `MATCH ()-[r:ROAD {id: $id}]->() DELETE r`,
+  closeRoads: `MATCH ()-[r:ROAD]->() WHERE r.id IN $ids DELETE r`,
+  reopenRoads: `UNWIND $rows AS x
+    MATCH (a:Junction {id: x.a}), (b:Junction {id: x.b})
+    CREATE (a)-[r:ROAD]->(b) SET r = x.p`,
   reopenRoad: `MATCH (a:Junction {id: $a}), (b:Junction {id: $b}) CREATE (a)-[x:ROAD]->(b) SET x = $p`,
 
   street: `MATCH (s:Street {key: $k})-[:TOUCHES]->(a:Junction)-[r:ROAD {single_route: true}]->(:Junction)<-[:TOUCHES]-(s)
@@ -146,22 +156,42 @@ export class Graph {
 
   // Close one or more roads, ask Relate what can still reach safety, reopen them.
   close(ids) {
-    const before = new Set(this.run(Q.reachable).rows[0].ids);
+    // What reaches safety with every road open never changes, so ask once.
+    const before = this._before || (this._before = new Set(this.run(Q.reachable).rows[0].ids));
     const removed = ids.map((id) => this.roads.get(id)).filter(Boolean);
     let after;
     try {
-      for (const r of removed) this.run(Q.closeRoad, { id: r.id });
+      // One road is the common case and the query the page shows; a fire closes many at once.
+      if (removed.length === 1) this.run(Q.closeRoad, { id: removed[0].id });
+      else this.run(Q.closeRoads, { ids: removed.map((r) => r.id) });
       after = new Set(this.run(Q.reachable).rows[0].ids);
     } finally {
-      for (const r of removed) {
-        const { a, b, ...p } = r;
+      if (removed.length === 1) {
+        const { a, b, ...p } = removed[0];
         this.run(Q.reopenRoad, { a, b, p: clean(p) });
+      } else if (removed.length) {
+        this.run(Q.reopenRoads, { rows: removed.map(({ a, b, ...p }) => ({ a, b, p: clean(p) })) });
       }
     }
     const cut = [...before].filter((x) => !after.has(x));
     if (!cut.length) return { cut, homes: 0, road_ids: [] };
     const h = this.run(Q.homesOn, { ids: cut }).rows[0];
     return { cut, homes: h.homes || 0, road_ids: h.road_ids };
+  }
+
+  // A fire: close every road that touches a junction inside the circle, then ask
+  // which junctions outside it can no longer reach the evacuation network.
+  fire(lat, lon, radius) {
+    const f = this.run(Q.inFire, { lat, lon, radius }).rows[0] || { junctions: [], roads: [] };
+    const burnedJ = new Set(f.junctions), burned = new Set(f.roads);
+    const out = this.close([...burned]);
+    const cut = out.cut.filter((j) => !burnedJ.has(j));
+    const stranded = out.road_ids.filter((id) => !burned.has(id));
+    const homesOf = (ids) => ids.reduce((a, id) => a + (this.roads.get(id)?.homes || 0), 0);
+    return {
+      burned: [...burned], burnedJunctions: f.junctions, cut, stranded,
+      homesInFire: homesOf([...burned]), homesStranded: homesOf(stranded),
+    };
   }
 
   compare() {

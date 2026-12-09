@@ -367,6 +367,7 @@ export class RoadMap {
       const hv = this.byId.get(s.hover);
       this.stroke([hv], ATLAS.grid, lw(7), { alpha: 0.35 });
     }
+    this.drawFire();
     this.drawPen();
     if (s.select.size) {
       const sel = ids(s.select);
@@ -456,6 +457,28 @@ export class RoadMap {
     ctx.fillStyle = ATLAS.red; ctx.globalAlpha = (z < 0.25 ? 0.9 : 0.75) * red; ctx.fill(one);
     ctx.globalAlpha = 1;
     ctx.lineWidth = 1.2; ctx.strokeStyle = ATLAS.ink; ctx.fillStyle = ATLAS.red; ctx.fill(cut); ctx.stroke(cut);
+  }
+
+  // A fire: a hatched circle with a dashed perimeter, burned roads struck through in ink.
+  drawFire() {
+    const f = this.state.fire;
+    if (!f) return;
+    const ctx = this.ctx, [cx, cy] = this.toScreen(this.project(f.lat, f.lon)), rad = f.r * this.view.scale;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(216, 30, 44, 0.10)"; ctx.fill();
+    ctx.clip();
+    ctx.beginPath();
+    for (let k = -rad * 2; k < rad * 2; k += 9) { ctx.moveTo(cx + k - rad, cy + rad); ctx.lineTo(cx + k + rad, cy - rad); }
+    ctx.strokeStyle = "rgba(216, 30, 44, 0.35)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+    // Burned roads: ink with a pale core. No dash pattern: Skia dashing long
+    // off-screen paths mid-flight can take the tab down.
+    const burned = [...(this.state.burn || [])].map((id) => this.byId.get(id)).filter((r) => r && this.visible(r));
+    this.stroke(burned, ATLAS.ink, 3.2);
+    this.stroke(burned, "#F3C7CB", 1.2);
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.setLineDash([10, 5]); ctx.strokeStyle = ATLAS.red; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
   }
 
   // The route out, as a highlighter pen stroke. state.pen = { ids: [...in order], p: 0..1 }.

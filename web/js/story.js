@@ -11,7 +11,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const narrow = () => window.innerWidth <= 760;
 const HILL = "panoramic way";
 
-let map, graph, dump, landBox, ready = false, current = null;
+let map, graph, dump, landBox, ready = false, current = null, currentScene = null;
 const hill = {};               // Panoramic Hill: its roads, its one outlet, its route out
 const fx = {};                 // facts, all from Relate
 const nameToKey = new Map(), keyToName = new Map(), keyRoads = new Map();
@@ -263,6 +263,7 @@ function wireX(box) {
 function wireMap() {
   const c = $("#map"), tip = $("#tip");
   document.querySelector(".stage").classList.add("live");
+  $("#fire-tool").disabled = false;
   let drag = null, moved = false;
   const at = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   c.addEventListener("pointerdown", (e) => {
@@ -280,6 +281,12 @@ function wireMap() {
       }
       return;
     }
+    if (fireArmed) {
+      c.classList.add("over-road");
+      tip.hidden = false; tip.textContent = fire ? "Click to move the fire" : "Click where the fire starts";
+      tip.style.transform = `translate(${px + 14}px, ${py + 10}px)`;
+      return;
+    }
     const road = e.pointerType === "mouse" ? map.hit(px, py) : null;
     c.classList.toggle("over-road", !!road);
     const id = road ? road.id : null;
@@ -295,6 +302,7 @@ function wireMap() {
     const was = drag; drag = null;
     if (!was || moved) return;
     const [px, py] = at(e);
+    if (fireArmed) { const [wx, wy] = map.toWorld(px, py); const [lat, lon] = map.unproject(wx, wy); dropFire(lat, lon); return; }
     let road = map.hit(px, py, e.pointerType === "mouse" ? 8 : 16);
     if (road && !road.single_route && map.view.scale < 0.45) {
       // Far out, a click near a red street means that street, not the lane beside it.
@@ -311,6 +319,8 @@ function wireMap() {
     const [px, py] = at(e);
     map.zoomAt(px, py, Math.exp(-e.deltaY * 0.01));
   }, { passive: false });
+  $("#fire-tool").addEventListener("click", () => (fireArmed ? putOut() : armFire()));
+  $("#fire-own")?.addEventListener("click", () => { armFire(); });
   document.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => {
     map.zoomAt(map.w / 2, map.h / 2, b.dataset.zoom === "in" ? 1.6 : 1 / 1.6);
   }));
@@ -385,6 +395,65 @@ function togglePick() {
   map.draw();
 }
 
+/* ---------- Drop a fire ---------- */
+
+const DEMO_FIRE = { lat: 37.867, lon: -122.251 };
+let fireArmed = false, fire = null, fireRadius = 400;
+
+function armFire() {
+  fireArmed = true;
+  $("#fire-tool").setAttribute("aria-pressed", "true");
+  $("#fire-tool span").textContent = "Put the fire out";
+  if (!fire) showFireBox(null);
+}
+
+function putOut() {
+  fireArmed = false; fire = null;
+  $("#fire-tool").setAttribute("aria-pressed", "false");
+  $("#fire-tool span").textContent = "Drop a fire";
+  Object.assign(map.state, { fire: null, burn: null, cut: new Set(), callout: null });
+  $("#answer").hidden = true;
+  current = null;
+  const p = visiblePage(); if (p) go(p.dataset.scene); else map.draw();
+}
+
+function dropFire(lat, lon, { fly = false } = {}) {
+  const t0 = performance.now();
+  const r = graph.fire(lat, lon, fireRadius);
+  const ms = Math.max(1, Math.round(performance.now() - t0));
+  fire = { lat, lon, r, ms };
+  current = "lookup";
+  reset("street");
+  Object.assign(map.state, { fire: { lat, lon, r: fireRadius }, burn: new Set(r.burned), cut: new Set(r.stranded) });
+  showFireBox(fire);
+  if (fly) {
+    const [x, y] = map.project(lat, lon), pad = fireRadius * 2.4;
+    setView([x - pad, y - pad, x + pad, y + pad], 1000, { right: 240 });
+  } else map.draw();
+}
+
+function showFireBox(f) {
+  const box = $("#answer");
+  const radii = [200, 400, 800].map((m) => `<button type="button" data-r="${m}" aria-pressed="${m === fireRadius}">${m * 2 / 1000} km</button>`).join("");
+  const body = !f
+    ? `<p>Click anywhere on the map to start a fire there. Relate closes every road inside the circle and asks which homes outside it can still reach a main road.</p>`
+    : `${f.r.homesStranded ? `<p class="verdict one">${fmt(f.r.homesStranded)} homes outside the fire lose every road out.</p>` : `<p class="verdict">Nobody outside the fire is cut off.</p>`}
+       <p>Inside the circle ${fmt(f.r.burned.length)} roads burn, with ${fmt(f.r.homesInFire)} homes on them. Outside it, ${fmt(f.r.cut.length)} junctions are left with no route to safety. Relate answered in ${fmt(f.ms)} ms.</p>
+       <p class="hint">Click the map again to move the fire.</p>`;
+  const ref = f ? `<span class="ref">${map.refOf(map.project(f.lat, f.lon))}</span>` : "";
+  box.innerHTML = `<button class="x" type="button" aria-label="Put the fire out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="#161616" stroke-width="2"/></svg></button>
+    <h3>${f ? "Fire" : "Drop a fire"}${ref}</h3>
+    <p class="radius"><span>Fire across</span>${radii}</p>${body}
+    <p><button class="plainbtn" type="button" id="fire-out">Put the fire out</button></p>`;
+  box.hidden = false;
+  box.querySelector(".x").addEventListener("click", putOut);
+  $("#fire-out").addEventListener("click", putOut);
+  box.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => {
+    fireRadius = +b.dataset.r;
+    if (fire) dropFire(fire.lat, fire.lon); else showFireBox(null);
+  }));
+}
+
 /* ---------- The index of the city's entries ---------- */
 
 function buildIndex() {
@@ -407,6 +476,13 @@ const scenes = {
   data: null,
   hill(ms) { showHill(ms); },
   city(ms) { reset("street"); setView(landBox, ms); },
+  fire() {
+    if (!graph) return;
+    fireArmed = true;
+    $("#fire-tool").setAttribute("aria-pressed", "true");
+    $("#fire-tool span").textContent = "Put the fire out";
+    dropFire(DEMO_FIRE.lat, DEMO_FIRE.lon, { fly: true });
+  },
   compare(ms) {
     reset("compare");
     const d = this.data;
@@ -456,6 +532,10 @@ function setView(box, ms = 1100, { lookup = false, right = 0 } = {}) {
 
 function go(name) {
   if (name === current) return;
+  if (fire && name !== "fire" && currentScene === "fire") { fireArmed = false; fire = null; $("#answer").hidden = true;
+    $("#fire-tool").setAttribute("aria-pressed", "false"); $("#fire-tool span").textContent = "Drop a fire";
+    Object.assign(map.state, { fire: null, burn: null }); current = null; }
+  currentScene = name;
   if (current === "lookup" && !$("#answer").hidden) return;
   current = name;
   scenes[name].call(scenes, 1100);

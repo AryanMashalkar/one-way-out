@@ -112,6 +112,23 @@ a:hover { text-decoration-color: var(--red); }
   background: var(--white); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 0;
 }
 .zoom button:hover { background: var(--yellow-pale); }
+.fire-tool {
+  position: absolute; right: calc(var(--margin) + 62px); top: calc(var(--margin) + 14px); z-index: 2;
+  display: inline-flex; align-items: center; gap: 0.5rem; height: 38px; padding: 0 0.8rem; cursor: pointer;
+  font: 800 1rem var(--cond); color: var(--ink); background: var(--white); border: 1.5px solid var(--ink); border-radius: 0;
+}
+.fire-tool:hover:not(:disabled) { background: var(--yellow-pale); }
+.fire-tool[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.fire-tool:disabled { display: none; }
+.radius { display: flex; align-items: center; gap: 0.35rem; font: 700 0.98rem var(--cond); }
+.radius span { margin-right: 0.3rem; }
+.radius button {
+  height: 30px; padding: 0 0.6rem; cursor: pointer; font: 800 0.95rem var(--cond); color: var(--ink);
+  background: var(--white); border: 1.5px solid var(--ink); border-radius: 0;
+}
+.radius button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.plainbtn { padding: 0; background: none; border: 0; cursor: pointer; font: 700 1rem var(--cond); color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+.plainbtn:hover { text-decoration-color: var(--red); }
 .hint { font-family: var(--cond); font-weight: 700; font-size: 1.02rem; color: var(--grid); }
 .close.small { height: 40px; font-size: 1.05rem; padding: 0 0.9rem 0 0.7rem; }
 
@@ -234,6 +251,7 @@ strong { font-weight: 700; }
   .page:last-child { padding-bottom: 40px; }
   .inset { width: auto; padding: 1.1rem 1.1rem 1.2rem; }
   .turn { display: none; }
+  .fire-tool { right: calc(var(--margin) + 56px); top: calc(var(--margin) + 8px); height: 34px; font-size: 0.95rem; }
   .inset.first { display: flex; flex-direction: column; }
   .inset.first h1 { order: 0; font-size: 2.5rem; }
   .inset.first .act { order: 1; margin: 0 0 1rem; padding: 0 0 1rem; border-top: 0; border-bottom: 1.5px solid var(--ink); }
