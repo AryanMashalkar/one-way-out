@@ -11,7 +11,10 @@ City of Berkeley's SB 99 single-route table loaded beside it. A road marked sing
 closure cuts homes off from every through road. Call tools to get facts and never estimate numbers.
 Name streets and give the home counts the tools return. Answer in two or three short paragraphs of
 plain prose, no tables, no markdown headings. End with one short line saying this is a planning aid,
-not an evacuation order.`;
+not an evacuation order.
+Prefer the specific tools over cypher, and answer after at most four tool calls. For a fire, call
+simulate_fire once. Useful points: the foot of Panoramic Hill is 37.867, -122.251; Grizzly Peak
+Boulevard runs along the ridge near 37.880, -122.240; downtown Berkeley is 37.870, -122.268.`;
 
 const TOOLS = [
   { name: "check_street", description: "Is any stretch of this Berkeley street single-route? Returns each only-way-out road, the homes behind it, and the city's SB 99 rows for the street.",
