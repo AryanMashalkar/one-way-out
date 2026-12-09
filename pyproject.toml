@@ -17,6 +17,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+agent = ["anthropic[mcp]>=2.18"]
+neo4j = ["neo4j>=5.20"]
 
 [project.scripts]
 onewayout = "onewayout.cli:main"

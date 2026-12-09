@@ -10,6 +10,9 @@ Berkeley paid consultants for a study in 2024. From open map data alone, One Way
 Out finds **128 of the 141 street entries in the city's own table**, covering **1,406 of
 its 1,461 parcels (96%)**, and points to 48 more streets the table does not list.
 
+**Live map:** https://aryanmashalkar.github.io/one-way-out/ (runs Relate in your
+browser tab; nothing to install).
+
 ![Panoramic Way: one way out, 218 homes behind a 14 m stretch](docs/img/panoramic-way.png)
 
 ## Use case
@@ -82,8 +85,8 @@ the same numbers as the Python CLI.
 
 ## Setup and run
 
-**One minute, in a browser.** Open the live map: *(GitHub Pages link goes here
-after the first deploy)*. Or locally:
+**One minute, in a browser.** Open the live map at
+https://aryanmashalkar.github.io/one-way-out/. Or locally:
 
 ```sh
 git clone <this repo> && cd one-way-out
@@ -108,10 +111,11 @@ onewayout street "Panoramic Way"
 onewayout close --road 8439          # what-if, rolled back
 onewayout top                         # the roads that strand the most homes
 onewayout near 37.8665 -122.2440      # nearest junction to a point
+onewayout fire 37.867 -122.251        # what-if wildfire, 400 m radius, rolled back
 onewayout compare                     # rewrites results/berkeley.md
 onewayout verify                      # NetworkX cross-check, about a minute
 onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
-pytest -q                             # 13 tests, about a minute
+pytest -q                             # 16 tests (1 needs a scratch Neo4j), about two minutes
 node --test tests/web_parity.test.mjs # browser engine parity, Node 22
 ```
 
@@ -140,15 +144,46 @@ Rolled back: the store is unchanged.
 ```
 
 **For AI agents.** `onewayout serve-mcp` starts an MCP server over stdio with
-five tools: `check_street`, `check_location`, `simulate_closure`,
-`worst_chokepoints` and a read-only `cypher`. Add it to Claude Desktop or any MCP
-client:
+six tools: `check_street`, `check_location`, `simulate_closure`, `simulate_fire`,
+`worst_chokepoints` and a read-only `cypher`. Writes never stick: the what-if
+tools and `cypher` run in a transaction that is always rolled back, and the store
+is opened read-only. Add it to Claude Desktop, Claude Code or any MCP client:
 
 ```json
 { "mcpServers": { "one-way-out": { "command": "onewayout", "args": ["serve-mcp"] } } }
 ```
 
-No API keys are needed for anything in this repo.
+**Ask in plain English** (optional, needs an Anthropic credential). `onewayout
+ask` is a small agent: it starts that same MCP server, gives its tools to Claude
+(`claude-opus-5-5`), and prints every tool call so you can see which query each
+number came from.
+
+```sh
+pip install -e ".[agent]"
+ant auth login            # or put ANTHROPIC_API_KEY in .env (see .env.example)
+onewayout ask "A fire starts just below Panoramic Hill. Who is cut off, and which single road matters most?"
+```
+
+`tests/test_agent.py` runs the whole loop against a stand-in for the API, so the
+test suite needs no key.
+
+**Push to Neo4j** (optional). The Relate file is the working store; to share it
+with a GIS team, explore it in Bloom, or join it to other data, copy it into
+Neo4j or a free AuraDB instance in one command:
+
+```sh
+pip install -e ".[neo4j]"
+export NEO4J_URI=neo4j+s://xxxx.databases.neo4j.io NEO4J_PASSWORD=...
+onewayout push-neo4j --wipe
+```
+
+Every label, relationship and property goes across (7,685 nodes, 22,140
+relationships, points as WGS-84 with a point index). It then runs the same four
+Cypher queries on both engines and prints whether the answers match; they do.
+
+![The roads behind Panoramic Way's one way out, in Neo4j Browser after push-neo4j](docs/img/neo4j-browser-panoramic.png)
+
+Apart from `ask` and `push-neo4j`, nothing in this repo needs a key or a server.
 
 **Rebuild from raw data** (about a minute): `onewayout build` reads `data/raw/`,
 writes `store/berkeley.rl`, rewrites `results/` and the browser export.

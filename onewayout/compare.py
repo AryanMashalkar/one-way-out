@@ -51,7 +51,7 @@ ORDER BY homes DESC LIMIT $limit
 
 
 def run(region, out_dir=ROOT / "results", log=print):
-    db = relate.connect(str(REGIONS[region]["store"]))
+    db = relate.connect(str(REGIONS[region]["store"]), read_only=True)
     rows = list(db.execute(ROW_MATCH))
     ours = list(db.execute(OUR_STREETS))
     top = list(db.execute(TOP_CHOKEPOINTS, {"min": 20, "limit": 12}))

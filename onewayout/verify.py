@@ -62,7 +62,7 @@ def networkx_answer(region):
 
 
 def relate_answer(region):
-    db = relate.connect(str(REGIONS[region]["store"]))
+    db = relate.connect(str(REGIONS[region]["store"]), read_only=True)
     rows = db.execute("MATCH ()-[r:ROAD {bridge: true}]->() RETURN r.id AS id, r.trapped_homes AS homes")
     out = {r["id"]: r["homes"] for r in rows}
     db.close()

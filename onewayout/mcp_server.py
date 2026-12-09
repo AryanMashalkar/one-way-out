@@ -28,7 +28,7 @@ INSTRUCTIONS = (
 def build_server(region="berkeley"):
     # Relate connections are thread-affine, so every tool is async and runs on the
     # event-loop thread that opened this connection.
-    db = relate.connect(str(REGIONS[region]["store"]))
+    db = relate.connect(str(REGIONS[region]["store"]), read_only=True)
     srv = MCPServer("one-way-out", instructions=INSTRUCTIONS)
 
     @srv.tool(description="Is any stretch of this street single-route? Returns its only way out, "

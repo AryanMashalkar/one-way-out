@@ -20,7 +20,7 @@ ROAD_KEYS = ["id", "name", "highway", "arterial", "length_m", "homes", "oneway",
 
 def export(region="berkeley", out=None, log=print):
     cfg = REGIONS[region]
-    db = relate.connect(str(ROOT / cfg["store"]))
+    db = relate.connect(str(ROOT / cfg["store"]), read_only=True)
     junctions = [[r["id"], round(r["lat"], 6), round(r["lon"], 6), int(r["safe"]),
                   int(r["arterial"]), int(r["edge"]), int(r["in_city"])]
                  for r in db.execute("""MATCH (j:Junction)

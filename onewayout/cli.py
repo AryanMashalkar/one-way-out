@@ -4,6 +4,7 @@
     onewayout near 37.8665 -122.2440        the junction nearest a point, and its route out
     onewayout close --road 8439             what a closure cuts off (rolled back, store unchanged)
     onewayout close --street "Panoramic Way"
+    onewayout fire 37.867 -122.251          what-if wildfire: every road within 400 m closes (rolled back)
     onewayout top                           the road segments that strand the most homes
     onewayout compare                       One Way Out vs the city's SB 99 table
     onewayout verify                        recompute everything with NetworkX and compare
@@ -11,6 +12,8 @@
     onewayout query "MATCH ... RETURN ..."  read-only Cypher against the store
     onewayout export-web                    write the browser map's graph dump from the store
     onewayout serve-mcp                     MCP server for AI agents (stdio)
+    onewayout push-neo4j                    copy the store into Neo4j or AuraDB (reads NEO4J_URI, NEO4J_PASSWORD)
+    onewayout ask "..."                     plain-English question, answered by Claude through the MCP tools
 
 Add --json to street, near, close and top for machine-readable output.
 """
@@ -30,7 +33,7 @@ def _db(region, read_only=True):
     path = REGIONS[region]["store"]
     if not path.exists():
         sys.exit(f"No store at {path}. Run: onewayout build --region {region}")
-    return relate.connect(str(path))
+    return relate.connect(str(path), read_only=read_only)
 
 
 def _out(obj, as_json):
@@ -159,6 +162,16 @@ def cmd_serve_mcp(a):
     mcp_server.serve(a.region)
 
 
+def cmd_ask(a):
+    from . import agent
+    agent.main(" ".join(a.question), a.region)
+
+
+def cmd_push_neo4j(a):
+    from . import push_neo4j
+    push_neo4j.main(a.region, a.wipe)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="onewayout", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -185,6 +198,11 @@ def main(argv=None):
     sub.add_parser("verify", help="independent NetworkX check").set_defaults(fn=cmd_verify)
     sub.add_parser("export-web", help="write web/data/<region>.json for the browser map").set_defaults(fn=cmd_export_web)
     sub.add_parser("serve-mcp", help="MCP server over stdio").set_defaults(fn=cmd_serve_mcp)
+    p = sub.add_parser("ask", help="ask a question in plain English (Claude + the MCP tools)")
+    p.add_argument("question", nargs="+"); p.set_defaults(fn=cmd_ask)
+    p = sub.add_parser("push-neo4j", help="copy the store into Neo4j / AuraDB (NEO4J_URI, NEO4J_PASSWORD)")
+    p.add_argument("--wipe", action="store_true", help="first remove what an earlier push wrote")
+    p.set_defaults(fn=cmd_push_neo4j)
 
     a = ap.parse_args(argv)
     a.fn(a)
