@@ -147,7 +147,7 @@ export function wireAsk(graph, { show } = {}) {
     };
     const messages = [{ role: "user", content: question }];
     try {
-      if (key.startsWith("AIza")) { out.textContent = await askGemini(key, question, runTool); return; }
+      if (!key.startsWith("sk-ant")) { out.textContent = await askGemini(key, question, runTool); return; }
       for (let turn = 0; turn < 10; turn++) {
         const res = await fetch(API, {
           method: "POST",
