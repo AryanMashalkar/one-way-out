@@ -214,6 +214,26 @@ From [`results/berkeley.md`](results/berkeley.md):
 
 ![The city's list against the map](docs/img/compare.png)
 
+## Backtest: Paradise and the 2018 Camp Fire
+
+The same pipeline, pointed at the ridge where the Camp Fire killed 85 people
+(`onewayout --region paradise build`, store in `store/paradise.rl`, full results
+in [`results/paradise.md`](results/paradise.md)). No fire data goes in.
+
+- **Ways off the ridge.** Relate removes one shortest route at a time inside a
+  rolled-back transaction and finds 8 road-disjoint routes; NetworkX's exact max
+  flow agrees. They leave town on Skyway, Clark Road, Pentz Road, Neal Road,
+  Honey Run Road and upper Skyway. NIST's study of the evacuation (Technical Note
+  2252) counts five egress arteries, and every one of them was closed by fire at
+  least once that morning.
+- **One way out, street by street.** 1,111 of Paradise's 1,773 local road
+  segments (63%) have a single road to a through road. Inside Berkeley's city
+  limits the same count is 10%.
+
+Run `onewayout --region paradise exits` to recompute it in under a second.
+Home counts are left out: OpenStreetMap today maps only a fraction of the
+buildings that stood in 2018.
+
 ## Limits
 
 This is a planning aid, not an evacuation order. In an emergency, follow official

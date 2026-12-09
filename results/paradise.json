@@ -1,0 +1,259 @@
+{
+ "routes": [
+  {
+   "leaves_town_on": "Skyway",
+   "then": [
+    "Skyway",
+    "Skyway Road"
+   ],
+   "km_to_edge": 8.1,
+   "road_ids": [
+    253,
+    37,
+    38
+   ]
+  },
+  {
+   "leaves_town_on": "Neal Road",
+   "then": [
+    "Neal Road"
+   ],
+   "km_to_edge": 10.8,
+   "road_ids": [
+    118,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "leaves_town_on": "Skyway",
+   "then": [
+    "Skyway",
+    "Skyway Road"
+   ],
+   "km_to_edge": 10.7,
+   "road_ids": [
+    252,
+    208,
+    210,
+    209,
+    202,
+    8,
+    7
+   ]
+  },
+  {
+   "leaves_town_on": "Clark Road",
+   "then": [
+    "Clark Road"
+   ],
+   "km_to_edge": 7.8,
+   "road_ids": [
+    571,
+    570,
+    569,
+    568,
+    567,
+    566,
+    565,
+    564
+   ]
+  },
+  {
+   "leaves_town_on": "Honey Run Road",
+   "then": [
+    "Honey Run Road"
+   ],
+   "km_to_edge": 15.0,
+   "road_ids": [
+    89,
+    90,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    39,
+    43,
+    42,
+    41,
+    19
+   ]
+  },
+  {
+   "leaves_town_on": "New Skyway",
+   "then": [
+    "New Skyway",
+    "Coutolenc Road",
+    "Jordan Hill Road",
+    "Hoffman Road"
+   ],
+   "km_to_edge": 18.0,
+   "road_ids": [
+    2824,
+    2825,
+    3408,
+    2851,
+    2852,
+    2853,
+    3415,
+    3424,
+    3425,
+    3419,
+    3427,
+    2689,
+    2688,
+    2687,
+    2686
+   ]
+  },
+  {
+   "leaves_town_on": "Pentz Road",
+   "then": [
+    "Pentz Road",
+    "Safari Lane",
+    "Silvera Court"
+   ],
+   "km_to_edge": 10.1,
+   "road_ids": [
+    1359,
+    1358,
+    1357,
+    1440,
+    1464,
+    562,
+    561,
+    560,
+    559,
+    558,
+    557,
+    556,
+    555,
+    554,
+    553,
+    636,
+    549,
+    548
+   ]
+  },
+  {
+   "leaves_town_on": "Skyway Road",
+   "then": [
+    "Skyway Road",
+    "Glover Lane",
+    "Depot Lane",
+    "Skyway"
+   ],
+   "km_to_edge": 10.5,
+   "road_ids": [
+    2812,
+    2813,
+    2814,
+    2815,
+    2816,
+    2817,
+    2823,
+    3403,
+    2821,
+    2822,
+    3401,
+    3413,
+    2892,
+    3040,
+    3041,
+    3042,
+    3043,
+    2906,
+    2907,
+    2908,
+    2909,
+    2910,
+    2911,
+    2912,
+    2913,
+    2914,
+    2915,
+    2916,
+    2917,
+    578,
+    579,
+    580,
+    581,
+    582,
+    583,
+    584,
+    585,
+    586,
+    587,
+    588,
+    589,
+    590,
+    591,
+    3541
+   ]
+  }
+ ],
+ "max_flow": 8,
+ "min_cut_roads": [
+  "Clark Road",
+  "Coutolenc Road",
+  "Honey Run Road",
+  "Neal Road",
+  "Pentz Road",
+  "Skyway",
+  "Skyway Road"
+ ],
+ "single_route": {
+  "roads": 1111,
+  "streets": 738,
+  "km": 154.0,
+  "local_roads": 1773,
+  "worst": [
+   {
+    "street": "South Libby Road",
+    "road": 1255,
+    "junctions_behind": 67
+   },
+   {
+    "street": "South Libby Road",
+    "road": 1251,
+    "junctions_behind": 60
+   },
+   {
+    "street": "South Libby Road",
+    "road": 1108,
+    "junctions_behind": 58
+   },
+   {
+    "street": "South Libby Road",
+    "road": 1107,
+    "junctions_behind": 56
+   },
+   {
+    "street": "South Libby Road",
+    "road": 1106,
+    "junctions_behind": 54
+   },
+   {
+    "street": "South Libby Road",
+    "road": 1103,
+    "junctions_behind": 46
+   },
+   {
+    "street": "South Libby Road",
+    "road": 1102,
+    "junctions_behind": 44
+   },
+   {
+    "street": "South Libby Road",
+    "road": 1101,
+    "junctions_behind": 40
+   }
+  ]
+ }
+}

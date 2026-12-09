@@ -33,6 +33,18 @@ REGIONS = {
         "nonresidential": ROOT / "data/raw/berkeley_nonresidential_areas.osm.json.gz",
         "label": "Berkeley, California",
     },
+    # Backtest: the Paradise ridge, where the 2018 Camp Fire trapped evacuees.
+    # No city table here; see onewayout/ridge.py and results/paradise.md.
+    "paradise": {
+        "roads": ROOT / "data/raw/paradise_roads.osm.json.gz",
+        "buildings": ROOT / "data/raw/paradise_buildings.osm.json.gz",
+        "store": ROOT / "store/paradise.rl",
+        "listing": None,
+        "aliases": None,
+        "boundary": ROOT / "data/raw/paradise_boundary.json",
+        "nonresidential": ROOT / "data/raw/paradise_nonresidential_areas.osm.json.gz",
+        "label": "Paradise, California (Camp Fire backtest)",
+    },
 }
 
 SCHEMA = [
@@ -224,6 +236,9 @@ def mark_trapped(db, only, isolated, log=print):
 
 def load_listing(db, region, log=print):
     path = REGIONS[region]["listing"]
+    if path is None:
+        log("no city table for this region")
+        return
     with open(REGIONS[region]["aliases"]) as fh:
         alias = {r["city_spelling"]: r["osm_name"] for r in csv.DictReader(fh, delimiter=";")}
     rows = []
@@ -256,6 +271,9 @@ def main(argv=None):
     only, isolated = find_only_ways(db)
     mark_trapped(db, only, isolated)
     load_listing(db, args.region)
+    if args.region == "paradise":
+        from . import ridge
+        ridge.run(db)
     db.close()
 
 

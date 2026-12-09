@@ -1,0 +1,738 @@
+street,homes_on_single_route_segments,segments
+Ely Lane,24,1
+Noffsinger Lane,23,1
+Brook Way,20,1
+Whitaker Road,19,1
+Grinding Rock Road,17,2
+Dolores Drive,16,3
+Rivendell Lane,15,3
+Sutter Road,15,3
+Walnut Lane,15,1
+Dean Road,15,9
+McClain Lane,14,1
+Ginny Lane,14,2
+Arany Court,13,1
+Wildwood Lane,12,3
+Frank Turner Way,12,4
+Jones Lane,11,1
+Yeshua Way,11,8
+Shay Lane,11,2
+Middle Tree Lane,11,4
+Red Sky Lane,10,1
+Memorial Way,10,1
+Firland Drive,10,2
+Mayhew Lane,10,2
+Pamela Drive,10,1
+Myrtle Way,10,4
+Bel Air Drive,10,1
+Jade Lane,9,1
+Coldren Road,9,2
+Timber Walk Way,9,1
+San Jose Lane,9,1
+Apple View Way,9,1
+Pacific Drive,8,2
+Memphis Drive,8,1
+Shadowbrook Way,8,1
+Timber Lane,8,1
+Kingdom Court,8,1
+Drayer Drive,8,2
+Sunrise Lane,8,1
+Seaman Lane,7,1
+Granda Vista Drive,7,2
+Berry Creek Drive,7,5
+Quail Way,7,3
+Salisbury Lane,7,2
+Woodland Drive,7,1
+Eaglet Way,7,1
+Paradisewood Drive,7,2
+Mulberry Lane,7,1
+Bayleaf Lane,6,1
+Fountain Avenue,6,1
+Blue Jay Lane,6,1
+Princeton Way,6,3
+Orchard Drive,6,1
+Burdaparadise Lane,6,3
+Bader Mine Road,6,1
+Aspen Lane,6,1
+Coast Range Lane,5,1
+Luther Drive,5,1
+Molokai Drive,5,1
+Nugget Lane,5,1
+Kimberly Lane,5,1
+Gate Lane,5,1
+Zenith Lane,5,2
+Lassen Road,4,1
+Chaparral Drive,4,1
+Jay Bird Lane,4,1
+Longview Drive,4,2
+Schmale Lane,4,3
+Magnolia Drive,4,4
+Oak Knoll Road,4,2
+Michael Lane,4,1
+Merrill Road,4,12
+Westchester Way,4,1
+Herman Lane,4,5
+Garnet Lane,4,1
+Creekside Drive,4,1
+Twin Oaks Drive,4,2
+Justa Road,4,1
+Hucka Lane,4,1
+June Way,4,1
+Hollybrook Drive,4,1
+Stardust Lane,4,1
+Bayleaf Road,3,1
+Oak Spring Road,3,1
+Skyview Drive,3,1
+Connie Circle,3,3
+Ewald Court,3,1
+Plantation Drive,3,4
+Pine Circle,3,1
+Skymeadow Way,3,1
+Lancaster Drive,3,3
+Robin Place,3,1
+Della Lane,3,1
+Andrea Lane,3,3
+Laurelwood Lane,3,3
+Lofty Lane,3,1
+Comforter Place,3,1
+Savoir Loop,3,2
+Chris Court,3,1
+Belleview Drive,3,1
+Belle View Drive,3,1
+Barnaby Court,3,1
+Chapman Lane,3,1
+El Toro Court,3,1
+Piney Ridge Drive,3,1
+Grand Court,3,1
+Revere Court,3,1
+Honeysuckle Lane,3,2
+Marlee Lane,2,1
+Burden Terrace,2,1
+Foothill Road,2,1
+Craft Lane,2,1
+Dove Song Court,2,1
+Jarman Lane,2,1
+Esping Way,2,1
+James Drive,2,1
+Camino Lane,2,1
+Lucky John Road,2,2
+Center Street,2,1
+Thelma Court,2,1
+Rochelle Lane,2,1
+Lind Lane,2,1
+Fawnbrook Place,2,1
+Daphne Lane,2,1
+Melene Court,2,1
+Kilcrease Circle,2,18
+Lincoln Drive,2,1
+Cypress Lane,2,2
+Forest Service Road,2,1
+Franke Lane,2,3
+Raylinn Lane,2,2
+Pheasant Ridge Drive,2,5
+Intercessor Place,2,1
+Consoler Place,2,1
+Restorer Place,2,1
+Linry Lane,2,1
+Sweetbriar Lane,2,1
+Subke Lane,2,1
+Victoria Way,2,1
+Bay Tree Drive,1,1
+Vista Village Drive,1,1
+Harris Lane,1,1
+Mellowood Way,1,1
+Carmel Court,1,1
+Locksley Court,1,1
+Nadena Way,1,1
+Jewell Road,1,2
+Village Parkway,1,2
+Susie Lane,1,1
+Churchill Road,1,1
+Rocky Ridge Court,1,1
+Running Deer Lane,1,1
+Gramercy Place,1,1
+Pine View Drive,1,1
+Selby Lane,1,1
+Machuga Lane,1,1
+Nut Tree Court,1,1
+Woodcraft Road,1,1
+Brookwood Circle,1,1
+Crystal Lane,1,1
+Stiras Way,1,1
+Kemen Lane,1,1
+Ridgecrest Drive,1,2
+Bartok Court,1,1
+Deer Lane,1,1
+Dawnridge Court,1,1
+West Drive,1,1
+Rix Lane,1,1
+Nutmeg Way,1,1
+Wee Dell Road,1,1
+Vineyard Drive,1,1
+Meadowbrook Lane,1,1
+Summerwood Court,1,1
+Nedry Drive,1,2
+Dean Place,1,1
+Sesame Street,1,1
+Lunar Lane,1,1
+Picnic Lane,1,1
+Elysee Drive,1,1
+Beverly Lane,1,1
+Conners Court,1,1
+Candlewood Court,1,1
+Roe Road,0,2
+Calernbar Road,0,1
+Wayland Road,0,1
+Foster Road,0,1
+York Road,0,2
+Belle Creek Lane,0,1
+Digger Pine Lane,0,1
+Wirths Way,0,1
+Nathan Lane,0,1
+Pintail Court,0,1
+Diduca Court,0,1
+Moon Valley Lane,0,1
+Wilson Lane,0,3
+Harmony Lane,0,1
+Jarvis Lane,0,1
+Farview Court,0,1
+Circlewood Drive,0,3
+Green Oaks Drive,0,1
+Likens Lane,0,1
+Apple Lane,0,2
+Conklin Lane,0,1
+Hickory Way,0,1
+Starlight Court,0,1
+Eldridge Drive,0,1
+Topaz Circle,0,1
+Sanbar Court,0,1
+Bow Hunter Lane,0,1
+Royal Point Drive,0,1
+Point West Drive,0,2
+Redbud Drive,0,1
+Princeton Circle,0,1
+Pine Haven Drive,0,1
+Keffer Lane,0,1
+Vista Way,0,1
+Boaz Lane,0,1
+Pinewood Drive,0,3
+Sunburst Drive,0,1
+Acorn Ridge Drive,0,2
+Honey View Terrace,0,1
+Highridge Drive,0,1
+Valley View Drive,0,1
+Little Grand Canyon Drive,0,1
+Sky Oaks,0,1
+Royal Court,0,1
+Pinewood Court,0,1
+West Acres Court,0,2
+Another Lane,0,1
+Rankin Way,0,1
+Sharon Lane,0,1
+Crestmoor Drive,0,1
+Perry Mason Lane,0,1
+Ronsue Road,0,1
+Castle Drive,0,1
+Shadow Mountain Lane,0,1
+Sunset Drive,0,1
+Crestview Circle,0,1
+Woodsdale Lane,0,1
+McKinney Lane,0,1
+Patsy Court,0,1
+Terra Vista,0,1
+Canyon View Drive,0,2
+Round Valley Ranch Road,0,2
+Edgewood Lane,0,9
+Sawmill Road,0,10
+Eden Road,0,2
+Mariah Mesa Court,0,1
+Big Sky Drive,0,2
+Tami Lane,0,2
+Rustic Lane,0,1
+Casa Drive,0,1
+Leisure Lane,0,1
+Stacy Lane,0,1
+Stargate Lane,0,1
+Kinsey Way,0,3
+Ambrook Lane,0,1
+Rosehill Road,0,3
+Scottwood Road,0,6
+Mirada Lane,0,1
+Tigertail Lane,0,1
+Lavender Lane,0,1
+Meadow Creek Place,0,1
+Saticoy Lane,0,1
+Filbert Court,0,1
+Never Never Lane,0,1
+Wills Drive,0,1
+Toquima Road,0,1
+Palos Verde Lane,0,1
+Freedom Court,0,1
+Vera Mar Court,0,1
+Old Clark Road,0,1
+American Way,0,1
+Easy Street,0,1
+Mc Kale Road,0,1
+Deer Haven Court,0,1
+Natures Way,0,1
+Seneca Drive,0,2
+Apache Lane,0,1
+Buckboard Lane,0,1
+Casa Grande Road,0,1
+Sun River Court,0,1
+Shock Way,0,1
+Hillcrest Drive,0,5
+Town Lane,0,1
+Kemlyn Lane,0,1
+Crawford Lane,0,1
+Winding Way,0,1
+Mays Lane,0,1
+North Cloud Drive,0,1
+Scott Drive,0,3
+Wendy Way,0,1
+Jay Lane,0,1
+Marvin Drive,0,1
+Indian Rock Lane,0,1
+Highland Lane,0,1
+Boquest Boulevard,0,3
+Willow Street,0,1
+East Oak Street,0,2
+Fir Street,0,1
+Iris Lane,0,1
+Udovich Lane,0,1
+Jewell Court,0,1
+Tipton Lane,0,1
+Horseshoe Hill Drive,0,2
+Friendly Way,0,1
+Hamma Drive,0,1
+Old Mill Stream,0,1
+Carli Court,0,1
+Floral Lane,0,1
+Montgomery Place,0,2
+Swanee River Place,0,1
+Savannah Way,0,1
+Dudley Lane,0,1
+Linrich Lane,0,1
+Paloma Avenue,0,1
+Cowell Lane,0,1
+Community Way,0,1
+Mallan Lane,0,1
+Chapel Drive,0,1
+Campus Drive,0,1
+Nunneley Road,0,1
+Rita Lane,0,1
+Shady Lane,0,1
+Holly Lane,0,1
+Sydney Lane,0,1
+Stone Canyon Court,0,1
+Stonecrest Court,0,1
+Fieldstone Court,0,6
+Stonecreek Court,0,4
+Circle Lane,0,1
+Heathrow Road,0,1
+Jeannie Lane,0,2
+T J Way,0,1
+Parkway Drive,0,1
+Peaceful Oaks Lane,0,1
+Kerr Lane,0,2
+Keller Lane,0,2
+Bennett Road,0,11
+Storybook Lane,0,1
+Squire Lane,0,1
+Warnke Drive,0,1
+Lanser Drive,0,1
+Anchor Way,0,1
+Marston Way,0,1
+Beverly Glen Avenue,0,1
+California Way,0,1
+South Libby Road,0,19
+Big Pine Lane,0,1
+Laurel Oak Road,0,1
+Louie Lane,0,2
+Allison Court,0,1
+Wolf Lane,0,1
+Carroll Lane,0,3
+Idlewild Lane,0,1
+Leafy Lane,0,1
+Whatever Lane,0,1
+Hardie Lane,0,1
+Roy Lane,0,1
+Magadon Road,0,1
+Teaberry Lane,0,1
+Jaramillo Lane,0,1
+Suffolk Lane,0,1
+Calico Lane,0,1
+La Grand View Road,0,1
+Henderson Lane,0,1
+Frontier Road,0,2
+Sunny Acres Road,0,1
+Glen Drive,0,1
+Cumorah Lane,0,1
+Garden View Lane,0,1
+Copeland Road,0,1
+Alta Cedar Lane,0,1
+Glen Way,0,1
+Nb Lane,0,1
+N-B Lane,0,2
+Ida Linn Way,0,1
+Golden Oaks Road,0,2
+Cathy Lane,0,1
+Brookview Way,0,1
+Paradise Avenue,0,1
+Kenglo Drive,0,1
+Round Tree Drive,0,1
+Pearl Drive,0,1
+Clara Lane,0,1
+Tamarack Way,0,1
+Newland,0,1
+Scotty Lake Drive,0,1
+Jubilee Lane,0,1
+Pacheco Lane,0,1
+Sun Manor,0,3
+Cottage Lane,0,1
+Dottie Lane,0,2
+Toni Drive,0,1
+Lands End,0,1
+Lightfoot Way,0,1
+Gracephil Lane,0,2
+Scandia Way,0,1
+Woodsmuir Lane,0,1
+Grey Squirrell Trail,0,1
+Bonnie Lane,0,2
+Deerpark Lane,0,1
+Mor-Dell Road,0,2
+Stonehurst Drive,0,1
+Millwood Lane,0,1
+Butte View Terrace,0,3
+Big Tree Lane,0,1
+Thoreau Lane,0,1
+Foland Road,0,1
+Locust Vale Road,0,2
+Lurena Lane,0,1
+Redoak Road,0,1
+Alexis Lane,0,1
+Bieberdorf Lane,0,1
+Henson Road,0,2
+Ramada Lane,0,1
+Amy Lane,0,1
+Babbling Brook Lane,0,1
+Deanna Way,0,1
+Bailey Lane,0,1
+Jessie Lane,0,1
+Stratton Lane,0,1
+Summer Lane,0,1
+Cherokee Drive,0,1
+Waco Lane,0,1
+Terry Lane,0,1
+Sentry Lane,0,1
+Hemlock Lane,0,1
+Stapleton Lane,0,1
+Lilac Way,0,1
+Gypsy Lane,0,1
+Jamie Lane,0,1
+Bombo Way,0,1
+Royal Canyon Lane,0,1
+Thornburg Road,0,1
+Richmond Road,0,1
+Hillpark Lane,0,1
+Falcons View Court,0,2
+Trafalgar Square,0,1
+Malibu Drive,0,1
+Tokay Court,0,1
+Laguna Court,0,1
+Feather Rock Court,0,1
+Xeno Place,0,2
+Salida Way,0,2
+Breezewood Drive,0,1
+Alpine Court,0,1
+De Sante Lane,0,1
+Mosure Lane,0,1
+Erin Way,0,1
+Salida Circle,0,1
+Silver Cloud Road,0,1
+Marywood Drive,0,1
+Golf Road,0,1
+Josephs Court,0,1
+Bend Lane,0,1
+Hilltop Drive,0,1
+Deerwood Lane,0,1
+Siler Way,0,1
+Feather River Place,0,4
+Lillian Avenue,0,1
+York Towne Manor,0,1
+Rockford Lane,0,1
+Kibler Road,0,2
+Cherry Lane,0,3
+Hilbe Drive,0,1
+Fickett Lane,0,2
+Oak Creek Drive,0,1
+Bever Lane,0,1
+Bambi Lane,0,1
+Homestead Place,0,1
+Kimble Lane,0,1
+Ellis Drive,0,3
+Paynes Way,0,1
+Lowry Lane,0,1
+Riverview Drive,0,1
+Jensen Court,0,1
+Valstream Drive,0,1
+Crestview Drive,0,1
+Nottingham Park,0,1
+Gradley Lane,0,1
+Primrose Lane,0,1
+Beechwood Drive,0,1
+Dogwood Lane,0,1
+Hayes Lane,0,1
+Tanglewood Drive,0,1
+Larissa Lane,0,1
+Regis Road,0,1
+Graham Road,0,1
+Lois Drive,0,2
+Poppy Lane,0,1
+Forty Oaks Lane,0,1
+Elliott Road,0,5
+Reed Lane,0,1
+Fluffy Foot Lane,0,1
+Wagon Wheel Way,0,2
+Beacon Court,0,1
+Laurel Drive,0,1
+Windtune Place,0,1
+Acorn Court,0,1
+Aster Lane,0,1
+Baker Drive,0,1
+Brookhaven Drive,0,1
+Duncombe Drive,0,1
+Marty Court,0,1
+Marlow Lane,0,1
+Violet Way,0,1
+Windsor Drive,0,1
+Tulip Lane,0,1
+Queen Drive,0,3
+Jaguar Court,0,1
+Posey Lane,0,1
+Gardner Lane,0,1
+Olympia Way,0,1
+Bowman Lane,0,1
+Fern Lane,0,6
+Howe Lane,0,1
+Berkshire Way,0,1
+Rainbow Lane,0,1
+Mary Lane,0,1
+My Way,0,1
+Porter Court,0,1
+August Lane,0,1
+Baston Lane,0,1
+Ashland Lane,0,1
+Renato Way,0,1
+Van Fossen Road,0,2
+Nancy Way,0,1
+Secluded Lane,0,1
+Cynthia Lane,0,1
+North Point Drive,0,2
+Twilight Court,0,1
+Heaven's Gate,0,1
+Lorrie Lane,0,1
+Regnier Lane,0,1
+Ruby Lane,0,1
+Becker Way,0,2
+Fawndale Lane,0,1
+Thomasson Lane,0,1
+Green Tree Court,0,1
+Maida Lane,0,1
+Shade Tree Lane,0,1
+Murray Lane,0,1
+Panarama Point,0,1
+Kindig Drive,0,1
+Waggoner Road,0,1
+Lisa Lane,0,1
+7974 Skyway,0,1
+Evergreen Lane,0,1
+View Acres Drive,0,1
+Paragalia Way,0,1
+Gregory Lane,0,1
+Woodbrook Circle,0,1
+Covert Lane,0,1
+Bettencourt Lane,0,1
+Deodara Way,0,1
+Del Mar Avenue,0,1
+Debbie Lane,0,1
+Azalea Lane,0,1
+Orput Lane,0,1
+Delia Way,0,1
+Forgotten Way,0,1
+Williams Drive,0,2
+Elk Lane,0,1
+Hazelwood Drive,0,1
+Oak Way,0,1
+Brill Road,0,1
+Geppetto Lane,0,2
+McCullough Drive,0,1
+Descanso Lane,0,1
+Saxberg Drive,0,2
+Stinson Lane,0,1
+Coral Circle,0,1
+Koenig Road,0,1
+Twin Lane,0,1
+Coral Avenue,0,2
+Bowman Drive,0,1
+Howard Lane,0,1
+Kling Court,0,1
+Burke Lane,0,1
+Rossi Lane,0,1
+Rossi Way,0,1
+Tahoe Way,0,2
+Tahoe Court,0,1
+Orrin Drive,0,1
+Gordon Way,0,1
+Allwood Lane,0,1
+Saint Peter's Court,0,1
+Grape Lane,0,1
+Maggies Lane,0,1
+Powell Lane,0,1
+Sleepy Hollow Lane,0,1
+Nielsen Drive,0,2
+Rising Star Court,0,1
+Nielsen Court,0,1
+Virginia Way,0,1
+Which Way,0,1
+Pinecrest Drive,0,1
+Nelsen Lane,0,1
+Sawpeck Way,0,1
+Pebble Lane,0,1
+Peck Lane,0,1
+Cottontail Lane,0,1
+Lighty Lane,0,1
+Melody Lane,0,1
+Kay Court,0,1
+Hazel Way,0,2
+Log Cabin Lane,0,1
+Sylvan Way,0,1
+Judy Lane,0,1
+Young Avenue,0,2
+Boyden Lane,0,1
+Parker Way,0,1
+Albert Lane,0,1
+Rosemary Court,0,1
+Kenford Way,0,1
+Talley Lane,0,1
+Georgia Lane,0,1
+Torie Lane,0,1
+Tobie Lane,0,1
+Freestone Court,0,1
+Moon Way,0,2
+Happy Woods Lane,0,1
+Pine Creek Way,0,1
+Mainord Lane,0,1
+Genele Lane,0,1
+Opal Lane,0,1
+Alamo Lane,0,1
+Liberty Park Lane,0,1
+Mabelle Way,0,1
+Supreme Court,0,2
+Pepe Circle,0,1
+Maxwood Drive,0,1
+Tyden Way,0,2
+Rowyn Circle,0,1
+Vista Knolls Drive,0,1
+Sapphire Lane,0,1
+Davis Lane,0,1
+Soft Breeze Lane,0,1
+Hillside Drive,0,1
+Diamond Avenue,0,2
+Walton's Mountain Road,0,1
+Lucky Lady Lane,0,1
+Anderson Place,0,1
+Woodhall Court,0,1
+Tabernacle Lane,0,1
+Emerald Lane,0,1
+Agate Lane,0,1
+Petra Court,0,1
+Whital Lane,0,1
+Arlene Way,0,1
+Matsu Lane,0,1
+Theis Lane,0,1
+Penny Lane,0,1
+Sequoia Court,0,1
+Severns Lane,0,1
+Betty Lane,0,1
+Moss Lane,0,3
+Mountain Meadow Court,0,1
+Emerald,0,1
+Juniper Lane,0,1
+Forest Circle,0,1
+Glory Road,0,1
+Carson Lane,0,1
+Jon Lane,0,1
+Sean Court,0,2
+Kristin Court,0,1
+Simon Way,0,2
+Patrick Drive,0,1
+Dora Lee Lane,0,1
+Denmar Lane,0,2
+Kathleen Lane,0,1
+Apollo Lane,0,1
+Parkwood Way,0,1
+Mayhew Court,0,1
+Lone Cedar Lane,0,1
+Fuhrmann Drive,0,1
+Adams Road,0,1
+Darren Lane,0,1
+Wright Way Lane,0,1
+Maple Leaf Lane,0,1
+Oak Valley Drive,0,2
+Olive Branch Lane,0,1
+Silverwood Lane,0,1
+Pheasant Ridge Court,0,1
+Meadowlark Lane,0,2
+Boeta Court,0,2
+Bandtail Lane,0,1
+Flicker Lane,0,1
+Mystic Lane,0,1
+Lindholm Lane,0,1
+Connell Lane,0,1
+Cameo Lane,0,1
+Ryan Road,0,1
+Quiet Lane,0,1
+Norwood Drive,0,1
+Del Rio Way,0,1
+Conifer Drive,0,1
+Clear Brook Lane,0,2
+Morning Lane,0,1
+Greenway Lane,0,1
+Lovett Lane,0,3
+Heynen Road,0,2
+Forest Glen Road,0,1
+Johnson Drive,0,2
+Blackberry Lane,0,1
+Worick Drive,0,1
+Lazy Oaks Drive,0,1
+Lazy Oaks Circle,0,1
+Paige Lane,0,1
+Covey Run Court,0,1
+Singing Pines Way,0,1
+Erika Drive,0,1
+Harold Lane,0,1
+Amberwood Terrace,0,1
+Fruitland Lane,0,1
+Lilliput Lane,0,1
+Genevieve Lane,0,1
+Danika Court,0,1
+Graystone Court,0,1
+Kings Row,0,1
+Silverthorne Lane,0,1
+Tara Lane,0,1
+Andrew Place,0,1
+Alexander Court,0,1
+Apple Creek Drive,0,1
+Rock House Lane,0,1
+Rexdale Lane,0,3
+Leone Way,0,1
+Sylmar Lane,0,1
+Wheeler Road,0,1
+Critters Lane,0,1
+Matell Road,0,1
+Larsen Lane,0,1
+Moll Road,0,1
+Farber Lane,0,1
+Kitty Lane,0,1
+Sparks Drive,0,1
