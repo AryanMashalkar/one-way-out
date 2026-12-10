@@ -26,7 +26,7 @@ BER-E016,The Spiral,8,False,The Spiral,found,1,10
 BER-E016,Woodhaven Rd,11,False,Woodhaven Road,found,1,16
 BER-E016,Woodmont Ave,1,False,Woodmont Avenue,found,1,6
 BER-E017,Stoddard Way,6,False,Stoddard Way,found,1,18
-BER-E018,Private Dr Off of Keith Ave,3,False,Keith Avenue,street has more than one way out in OSM,0,0
+BER-E018,Private Dr Off of Keith Ave,3,False,Keith Avenue,private drive (not in road data),0,0
 BER-E019,Corona Ct,17,False,Corona Court,found,1,21
 BER-E019,Crystal Way,7,False,Crystal Way,found,1,25
 BER-E019,High Ct,27,False,High Court,found,4,44
@@ -40,14 +40,14 @@ BER-E026,Grant St,4,False,Grant Street,found,5,63
 BER-E026,Miramonte Ct,9,False,Miramonte Court,found,1,28
 BER-E026,North St,7,False,North Street,found,3,45
 BER-E027,Eunice St,1,False,Eunice Street,found,1,4
-BER-E028,Private Drive Off of Arch St,4,False,Arch Street,street has more than one way out in OSM,0,0
+BER-E028,Private Drive Off of Arch St,4,False,Arch Street,private drive (not in road data),0,0
 BER-E028,Spring Way,10,False,Spring Way,found,1,14
 BER-E029,Codornices Rd,8,False,Codornices Road,found,1,21
 BER-E029,El Portal Ct,5,False,El Portal Court,found,1,8
 BER-E029,Northgate Ave,14,False,Northgate Avenue,found,1,16
 BER-E029,Ross St,3,False,Ross Street,street has more than one way out in OSM,0,0
 BER-E030,Columbia Cir,8,False,Columbia Circle,found,1,12
-BER-E030,Private Dr Off of Fairlawn Dr,5,False,Fairlawn Drive,street has more than one way out in OSM,0,0
+BER-E030,Private Dr Off of Fairlawn Dr,5,False,Fairlawn Drive,private drive (not in road data),0,0
 BER-E031,Ajax Pl,11,False,Ajax Place,found,1,12
 BER-E031,Grizzly Peak Blvd,3,False,Grizzly Peak Boulevard,street has more than one way out in OSM,0,0
 BER-E031,Hill Rd,16,False,Hill Road,found,2,62
@@ -132,7 +132,7 @@ BER-E073,Stuart St,8,True,Stuart Street,found,1,8
 BER-E078,El Camino Real,15,False,El Camino Real,found,1,20
 BER-E078,Hillcrest Rd,6,False,Hillcrest Road,found,1,16
 BER-E078,Oak Ridge Rd,31,False,Oak Ridge Road,found,2,53
-BER-E078,Private Drive Off of The Uplands,7,False,The Uplands,street has more than one way out in OSM,0,0
+BER-E078,Private Drive Off of The Uplands,7,False,The Uplands,private drive (not in road data),0,0
 OKL-E004,Tanglewood Rd,7,True,Tanglewood Road,found,1,24
 OKL-E017,Eton Ct,6,False,Eton Court,found,1,20
 OKL-E017,Mystic Ct,6,False,,street not in road data,0,0
