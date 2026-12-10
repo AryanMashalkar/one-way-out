@@ -14,6 +14,7 @@ import relate
 from mcp.server.mcpserver import MCPServer
 
 from . import queries as Q
+from .connect import connector
 from .build import REGIONS
 
 INSTRUCTIONS = (
@@ -51,6 +52,12 @@ def build_server(region="berkeley"):
                           "and the homes outside it that lose every route to safety. Rolled back.")
     async def simulate_fire(latitude: float, longitude: float, radius_m: float = 400) -> dict:
         return Q.fire(db, latitude, longitude, radius_m)
+
+    @srv.tool(description="Where one new connector road would free the most homes behind a chokepoint road: "
+                          "the shortest link from the cut-off pocket to the rest of the network, tried in a "
+                          "transaction and rolled back. A straight line between junctions, not a design.")
+    async def suggest_connector(road_id: int) -> dict:
+        return connector(db, road_id)
 
     @srv.tool(description="The road segments whose single closure strands the most homes.")
     async def worst_chokepoints(limit: int = 10) -> list:

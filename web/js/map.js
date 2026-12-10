@@ -368,6 +368,7 @@ export class RoadMap {
       this.stroke([hv], ATLAS.grid, lw(7), { alpha: 0.35 });
     }
     this.drawFire();
+    this.drawConnector();
     this.drawPen();
     if (s.select.size) {
       const sel = ids(s.select);
@@ -457,6 +458,22 @@ export class RoadMap {
     ctx.fillStyle = ATLAS.red; ctx.globalAlpha = (z < 0.25 ? 0.9 : 0.75) * red; ctx.fill(one);
     ctx.globalAlpha = 1;
     ctx.lineWidth = 1.2; ctx.strokeStyle = ATLAS.ink; ctx.fillStyle = ATLAS.red; ctx.fill(cut); ctx.stroke(cut);
+  }
+
+  // Fix it: the proposed link, a thick green line with its length.
+  drawConnector() {
+    const c = this.state.connector;
+    if (!c) return;
+    const ctx = this.ctx, [ax, ay] = this.toScreen(this.project(...c.a)), [bx, by] = this.toScreen(this.project(...c.b));
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.strokeStyle = "#1B8F4C"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.font = "800 20px 'Sofia Sans Condensed', sans-serif";
+    const label = `${c.metres} m new link`, w = ctx.measureText(label).width + 16, mx = (ax + bx) / 2, my = (ay + by) / 2 - 22;
+    ctx.fillStyle = "#1B8F4C"; ctx.fillRect(mx - w / 2, my - 15, w, 28);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, mx, my);
+    ctx.restore();
   }
 
   // A fire: a hatched circle with a dashed perimeter, burned roads struck through in ink.

@@ -177,10 +177,28 @@ function wireClose() {
   btn.disabled = false;
   btn.setAttribute("aria-pressed", "false");
   out.textContent = "Relate is loaded. Every number on this page was just computed in your browser.";
+  const fixBtn = document.createElement("button");
+  fixBtn.type = "button"; fixBtn.id = "fix"; fixBtn.className = "fixbtn"; fixBtn.hidden = true;
+  fixBtn.textContent = "Fix it: where would one new road help?";
+  out.after(fixBtn);
+  const fixOut = document.createElement("p");
+  fixOut.className = "result fixout"; fixOut.setAttribute("aria-live", "polite"); fixOut.hidden = true;
+  fixBtn.after(fixOut);
+  fixBtn.addEventListener("click", () => {
+    const t0 = performance.now(), r = graph.fix(hill.outlet), ms = Math.max(1, Math.round(performance.now() - t0));
+    if (!r || r.none) { fixOut.hidden = false; fixOut.textContent = "No short link found nearby."; return; }
+    map.state.connector = { a: r.a, b: r.b, metres: r.metres };
+    map.draw();
+    fixOut.hidden = false;
+    fixOut.innerHTML = `A <b>${fmt(r.metres)} m</b> link frees <b>${fmt(r.freed)} of ${fmt(r.homes)} homes</b>. Relate added it as a road, asked who can get out, and took it back: ${fmt(ms)} ms. A straight line between existing junctions: land, terrain and cost are not modelled.`;
+    tour.done("fix", { homes: fmt(r.freed), metres: fmt(r.metres), ms });
+  });
+  const showFix = (on) => { fixBtn.hidden = !on; fixOut.hidden = true; map.state.connector = null; };
   btn.addEventListener("click", () => {
     if (current !== "hill") document.getElementById("p1").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     if (closedState) {
       closedState = null;
+      showFix(false);
       $("#close-label").textContent = "Close this road";
       btn.setAttribute("aria-pressed", "false");
       out.className = "result";
@@ -190,6 +208,7 @@ function wireClose() {
       closedState = graph.close([hill.outlet]);
       const ms = Math.max(1, Math.round(performance.now() - t0));
       tour.done("close", { homes: fmt(closedState.homes), ms });
+      showFix(true);
       $("#close-label").textContent = "Reopen the road";
       btn.setAttribute("aria-pressed", "true");
       out.className = "result cut";
@@ -518,7 +537,7 @@ const scenes = {
 function reset(mode) {
   Object.assign(map.state, {
     mode, select: new Set(), route: new Set(), choke: null, closed: null, cut: new Set(),
-    label: null, callout: null, names: null, pen: null,
+    label: null, callout: null, names: null, pen: null, connector: null,
   });
 }
 

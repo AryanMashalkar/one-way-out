@@ -51,6 +51,10 @@ export const Q = {
     RETURN collect(DISTINCT t.id) AS ids`,
 
   closeRoad: `MATCH ()-[r:ROAD {id: $id}]->() DELETE r`,
+  positions: `MATCH (j:Junction) RETURN j.id AS id, j.location.latitude AS lat, j.location.longitude AS lon`,
+  addLink: `MATCH (a:Junction {id: $a}), (b:Junction {id: $b})
+    CREATE (a)-[:ROAD {id: -1, name: '(new connector)', highway: 'residential', length_m: $d, homes: 0}]->(b)`,
+  dropLink: `MATCH ()-[r:ROAD {id: -1}]->() DELETE r`,
   closeRoads: `MATCH ()-[r:ROAD]->() WHERE r.id IN $ids DELETE r`,
   reopenRoads: `UNWIND $rows AS x
     MATCH (a:Junction {id: x.a}), (b:Junction {id: x.b})
@@ -181,6 +185,33 @@ export class Graph {
 
   // A fire: close every road that touches a junction inside the circle, then ask
   // which junctions outside it can no longer reach the evacuation network.
+  /** Fix it: the shortest new link from the cut-off pocket to the rest, tried and taken back. */
+  fix(roadId, maxM = 1500) {
+    const base = this.close([roadId]);
+    if (!base.cut.length) return null;
+    const road = this.roads.get(roadId), ends = new Set([road.a, road.b]), cut = new Set(base.cut);
+    const pos = this._pos || (this._pos = new Map(this.run(Q.positions).rows.map((r) => [r.id, [r.lat, r.lon]])));
+    const metres = ([la, lo], [lb, lp]) => Math.hypot((lp - lo) * 111320 * Math.cos(((la + lb) / 2) * Math.PI / 180), (lb - la) * 111320);
+    let best = null;
+    for (const c of base.cut) {
+      if (ends.has(c) || !pos.has(c)) continue;
+      for (const o of this._before) {
+        if (cut.has(o) || ends.has(o) || !pos.has(o)) continue;
+        const d = metres(pos.get(c), pos.get(o));
+        if (d <= maxM && (!best || d < best.d)) best = { d, c, o };
+      }
+    }
+    if (!best) return { homes: base.homes, none: true };
+    let after;
+    try {
+      this.run(Q.addLink, { a: best.c, b: best.o, d: best.d });
+      after = this.close([roadId]);
+    } finally {
+      this.run(Q.dropLink);
+    }
+    return { homes: base.homes, freed: base.homes - after.homes, metres: Math.round(best.d), a: pos.get(best.c), b: pos.get(best.o) };
+  }
+
   fire(lat, lon, radius) {
     const f = this.run(Q.inFire, { lat, lon, radius }).rows[0] || { junctions: [], roads: [] };
     const burnedJ = new Set(f.junctions), burned = new Set(f.roads);

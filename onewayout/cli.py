@@ -109,6 +109,23 @@ def cmd_close(a):
     print("Rolled back: the store is unchanged.")
 
 
+def cmd_fix(a):
+    from .connect import best_connectors, connector
+    db = _db(a.region)
+    rows = [connector(db, a.road)] if a.road else best_connectors(db, a.limit)
+    if _out(rows, a.json):
+        return
+    for c in rows:
+        if "connector_m" not in c:
+            print(c.get("note", "nothing to fix"))
+            continue
+        print(f"{c.get('street', 'road ' + str(c['road'])):<26} {c['pocket_homes']:>4} homes stuck behind it. "
+              f"A {c['connector_m']} m link ({c['from_latlon'][0]:.5f}, {c['from_latlon'][1]:.5f}) -> "
+              f"({c['to_latlon'][0]:.5f}, {c['to_latlon'][1]:.5f}) frees {c['homes_freed']}.")
+    print("Tried in a transaction and rolled back: the store is unchanged. A straight line between existing "
+          "junctions; terrain, land and cost are not modelled.")
+
+
 def cmd_fire(a):
     r = Q.fire(_db(a.region), a.lat, a.lon, a.radius)
     if _out(r, a.json):
@@ -240,6 +257,9 @@ def main(argv=None):
     p = sub.add_parser("close", help="what-if road closure (rolled back)")
     p.add_argument("--road", type=int, action="append"); p.add_argument("--street")
     p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_close)
+    p = sub.add_parser("fix", help="where one new connector road would free the most homes (rolled back)")
+    p.add_argument("--road", type=int); p.add_argument("--limit", type=int, default=8)
+    p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_fix)
     p = sub.add_parser("fire", help="what-if wildfire: close every road in a circle (rolled back)")
     p.add_argument("lat", type=float); p.add_argument("lon", type=float)
     p.add_argument("--radius", type=float, default=400); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_fire)

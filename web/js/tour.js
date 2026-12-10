@@ -3,6 +3,7 @@
 
 const TASKS = [
   ["close", "Close the road on Panoramic Hill"],
+  ["fix", "Press Fix it: find a new road that helps"],
   ["fire", "Drop a fire on the map"],
   ["road", "Click any road"],
   ["ask", "Ask the graph a question"],
@@ -35,6 +36,12 @@ const STEPS = {
     `${d.homes ?? "Some"} homes can no longer get out. Answered in ${d.ms ?? "a few"} ms, in this tab.`,
     "The stored graph is never edited: the closure runs inside the query and is put back.",
   ],
+  fix: (d) => [
+    "You asked where a new road would help.",
+    "Relate looked for the nearest junction outside the cut-off pocket.",
+    "It added that link as a road, closed the chokepoint again, and counted who can get out.",
+    `A ${d.metres} m link frees ${d.homes} homes. ${d.ms} ms. The link was taken back.`,
+  ],
   fire: (d) => [
     "You dropped a fire.",
     "Relate's point index found every junction inside the circle.",
@@ -64,7 +71,7 @@ function build() {
   root = document.createElement("aside");
   root.id = "tour";
   root.setAttribute("aria-label", "Guided tour");
-  root.innerHTML = `<header><span>Try it: 4 things</span><button type="button" aria-label="Minimise the guide">&minus;</button></header>
+  root.innerHTML = `<header><span>Try it: 5 things</span><button type="button" aria-label="Minimise the guide">&minus;</button></header>
 <ul>${TASKS.map(([k, t]) => `<li data-k="${k}"><i></i>${t}</li>`).join("")}</ul>
 <ol aria-live="polite"><li><b>1</b><span></span></li><li><b>2</b><span></span></li><li><b>3</b><span></span></li><li><b>4</b><span></span></li></ol>
 <div class="why">What just happened, step by step.</div>`;

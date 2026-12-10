@@ -285,3 +285,7 @@ strong { font-weight: 700; }
 .ask-log code { font-weight: 700; }
 .ask-answer { white-space: pre-wrap; max-height: 16rem; overflow: auto; }
 @media (max-width: 760px) { .inset.ask { width: auto; } }
+
+.fixbtn { margin-top: .7rem; background: #1B8F4C; color: #fff; border: 2px solid #161616; font: 800 1.05rem "Sofia Sans Condensed", sans-serif; letter-spacing: .02em; padding: .5rem .9rem; cursor: pointer; }
+.fixbtn:hover, .fixbtn:focus-visible { background: #146c39; }
+.fixout { margin-top: .5rem; }
