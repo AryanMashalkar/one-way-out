@@ -126,6 +126,22 @@ def cmd_fix(a):
           "junctions; terrain, land and cost are not modelled.")
 
 
+def cmd_hazard(a):
+    from . import hazard
+    path = Path(__file__).resolve().parent.parent / "data" / "raw" / f"fhsz_{a.region}.geojson"
+    if not path.exists():
+        print(f"no hazard zones for {a.region}: expected {path}")
+        return
+    allh, single = hazard.tally(_db(a.region), hazard.load(path))
+    rows = [(z, allh[z], single[z]) for z in hazard.ORDER + ["Outside mapped zones"] if allh[z]]
+    if _out([{"zone": z, "homes": h, "single_route_homes": s} for z, h, s in rows], a.json):
+        return
+    print(f"{'zone':<22}{'homes':>8}{'one way out':>13}{'share':>8}")
+    for z, h, s in rows:
+        print(f"{z:<22}{h:>8,}{s:>13,}{s / h:>8.1%}")
+    print("Zones: CAL FIRE LRA Fire Hazard Severity Zones (2025). A road takes the zone at its midpoint.")
+
+
 def cmd_fire(a):
     r = Q.fire(_db(a.region), a.lat, a.lon, a.radius)
     if _out(r, a.json):
@@ -260,6 +276,8 @@ def main(argv=None):
     p = sub.add_parser("fix", help="where one new connector road would free the most homes (rolled back)")
     p.add_argument("--road", type=int); p.add_argument("--limit", type=int, default=8)
     p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_fix)
+    p = sub.add_parser("hazard", help="single-route homes per CAL FIRE hazard zone")
+    p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_hazard)
     p = sub.add_parser("fire", help="what-if wildfire: close every road in a circle (rolled back)")
     p.add_argument("lat", type=float); p.add_argument("lon", type=float)
     p.add_argument("--radius", type=float, default=400); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_fire)
