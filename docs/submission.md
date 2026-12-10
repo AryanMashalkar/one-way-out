@@ -40,6 +40,8 @@ Three on-screen numbers disagree. Settled from the code:
 
 **Tagline:** Find the homes that have only one road to safety, with a Relate graph of every street in Berkeley.
 
+**Pitch:** One Way Out finds the homes with only one road to safety. One `.rl` Relate store, queried in the browser through relate-wasm, with the same Cypher on Neo4j and a parity check. It finds 128 of the 141 streets in Berkeley's own SB 99 table (96% of parcels) plus 48 the table omits. A naive dead-end count misses 19% of Berkeley's one-way-out homes, 31% in Boulder and 30% in Tiburon. In the 2018 Camp Fire backtest, Paradise had only 8 road-disjoint routes off the ridge, and 63% of its road segments depend on a single road, against 10% in Berkeley. The same fetch command also built Tiburon, Mill Valley and Boulder, Colorado (with a FEMA National Risk Index wildfire layer). Precision on the hardest group is 15 of 20; the misses are streets whose far end touches footpaths or stairs, which the car-only graph ignores.
+
 ### Inspiration
 In a wildfire, a street with one way out is a trap. California's SB 99 now asks every city to find these neighbourhoods, and Berkeley paid engineers for a 2024 study. I wanted to know whether a graph of open map data could find the same streets, and explain each one in a sentence anyone can read.
 
@@ -84,6 +86,9 @@ Emergency-only exits from the city's data, one-way streets for traffic direction
 
 ### Built with
 relate, relate-wasm, neo4j, cypher, python, networkx, mcp, claude, javascript, openstreetmap, overpass-api, github-actions
+
+### AI and reuse disclosure
+Built with help from Claude (Anthropic) through Claude Code; every number comes from a command in the repo and is cross-checked with NetworkX. Reused: @relate/relate-wasm 1.5.0 (Apache-2.0), Sofia Sans and Overpass Mono (OFL), Mapzen Terrarium tiles, OpenStreetMap (ODbL), FEMA NRI, and the City of Berkeley SB 99 report (KLD Engineering, 2024). Started 8 Dec 2026. Full list in the README.
 
 ## Checklist before you submit
 
