@@ -512,3 +512,5 @@ function dedent(q) {
   const ind = Math.min(...lines.slice(1).filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
   return [lines[0], ...lines.slice(1).map((l) => l.slice(Number.isFinite(ind) ? ind - 2 : 0))].join("\n");
 }
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

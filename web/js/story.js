@@ -591,3 +591,5 @@ function observePages() {
   els.forEach((el) => io.observe(el));
   current = "hill";
 }
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
