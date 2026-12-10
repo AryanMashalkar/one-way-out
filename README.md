@@ -208,6 +208,10 @@ Cypher queries on both engines and prints whether the answers match; they do.
 
 ![The roads behind Panoramic Way's one way out, in Neo4j Browser after push-neo4j](docs/img/neo4j-browser-panoramic.png)
 
+The same query on AuraDB Free, in the Aura Query tool (22 nodes, 35 relationships, 30 ms):
+
+![Panoramic Way's chokepoint graph on AuraDB Free](docs/img/aura-explore-panoramic.jpg)
+
 Apart from `ask` and `push-neo4j`, nothing in this repo needs a key or a server.
 
 **Any California city.** `onewayout fetch "Mill Valley"` finds the city's
