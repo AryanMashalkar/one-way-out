@@ -20,6 +20,8 @@ browser tab; nothing to install).
 | Open the [live page](https://aryanmashalkar.github.io/one-way-out/) and press **Close this road** | Relate deletes a road in a transaction, re-asks reachability with `SHORTEST`, rolls back. 218 homes cut off, in your tab. |
 | Scroll to **What if a fire starts?**, then **Start a fire somewhere else** and click the map | A `point.distance` query on the point index closes every road in the circle at once. |
 | Scroll to **Ask the graph** and paste your own Anthropic or Gemini key | Claude or Gemini answers by calling the same in-tab Relate queries, listing each with its run time. |
+| Open the live page: a **Try it: 4 things** guide sits bottom-right | Tick off close a road, drop a fire, click a road, ask a question. After each, a four-step strip says what Relate just did, in plain English, with the measured milliseconds. |
+| `onewayout --region mill-valley build && onewayout --region tiburon top` | Seven California cities from one command each, ranked by their worst chokepoint ([results/cities.md](results/cities.md)); NetworkX agrees in every one. |
 | `pip install -e . && onewayout demo` | A 30-second tour of the committed store: street, closure, fire, top roads, each rolled back. |
 | `pip install -e . && onewayout street "Panoramic Way"` | The committed single-file store (`store/berkeley.rl`) answers from a terminal, no server. |
 | `onewayout --region paradise exits` | The Camp Fire backtest: 8 road-disjoint routes off the ridge, NetworkX agrees. |

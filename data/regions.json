@@ -2,5 +2,29 @@
  "mill-valley": {
   "label": "Mill Valley, California",
   "store": "store/mill-valley.rl"
+ },
+ "sausalito": {
+  "label": "Sausalito, California",
+  "store": "store/sausalito.rl"
+ },
+ "tiburon": {
+  "label": "Tiburon, California",
+  "store": "store/tiburon.rl"
+ },
+ "orinda": {
+  "label": "Orinda, California",
+  "store": "store/orinda.rl"
+ },
+ "lafayette": {
+  "label": "Lafayette, California",
+  "store": "store/lafayette.rl"
+ },
+ "piedmont": {
+  "label": "Piedmont, California",
+  "store": "store/piedmont.rl"
+ },
+ "los-gatos": {
+  "label": "Los Gatos, California",
+  "store": "store/los-gatos.rl"
  }
 }
