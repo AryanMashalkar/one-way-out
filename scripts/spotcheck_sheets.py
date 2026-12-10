@@ -17,7 +17,7 @@ def dec(s):
 db=relate.connect("store/berkeley.rl",read_only=True)
 rows=list(csv.DictReader(open("results/berkeley_not_in_city_table.csv",encoding="utf-8")))
 pick=rows[::4][:12]
-OUT="spotcheck/"
+import os; OUT="spotcheck/"; os.makedirs(OUT, exist_ok=True)
 for n,row in enumerate(pick):
     name=row["street"]
     R=list(db.execute("MATCH ()-[r:ROAD]->() WHERE r.name=$n AND r.single_route RETURN r.geom AS g, r.homes AS h",{"n":name}))
