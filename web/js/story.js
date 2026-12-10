@@ -30,7 +30,10 @@ async function main() {
     document.fonts.load("800 15px 'Sofia Sans Condensed'"),
     document.fonts.load("500 15px 'Sofia Sans Condensed'"),
   ]).catch(() => {});
-  const [res] = await Promise.all([fetch("data/berkeley.json"), init({ module_or_path: "vendor/relate_bg.wasm" })]);
+  // The map needs only the JSON; start the 2.7 MB WASM now but do not wait for it to draw.
+  const wasmReady = init({ module_or_path: "vendor/relate_bg.wasm" });
+  wasmReady.catch(() => {});
+  const res = await fetch("data/berkeley.json");
   if (!res.ok) throw new Error(`the road data did not load (${res.status})`);
   dump = await res.json();
   await fontsReady;
@@ -62,6 +65,7 @@ async function main() {
   showHill(0);
   window.addEventListener("resize", () => { map.margin = narrow() ? 14 : 26; if (current) scenes[current](0); });
 
+  await wasmReady;
   graph = new Graph(RelateDb, dump);
   await graph.loadAsync((p) => { const b = $("#bar"); if (b) b.style.width = `${Math.round(p * 100)}%`; });
   computeFacts();

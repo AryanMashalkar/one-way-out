@@ -22,7 +22,10 @@ boot().catch((err) => {
 });
 
 async function boot() {
-  const [res] = await Promise.all([fetch("data/berkeley.json"), init({ module_or_path: "vendor/relate_bg.wasm" })]);
+  // The map needs only the JSON; start the 2.7 MB WASM now but do not wait for it to draw.
+  const wasmReady = init({ module_or_path: "vendor/relate_bg.wasm" });
+  wasmReady.catch(() => {});
+  const res = await fetch("data/berkeley.json");
   if (!res.ok) throw new Error(`could not fetch the road data (${res.status})`);
   dump = await res.json();
 
@@ -46,6 +49,7 @@ async function boot() {
   wireMap();
   loadTerrain();
 
+  await wasmReady;
   graph = new Graph(RelateDb, dump);
   const n = await graph.loadAsync((p) => { $("boot-bar").value = p; });
   $("boot-text").textContent = `${fmt(n)} roads loaded into Relate`;
