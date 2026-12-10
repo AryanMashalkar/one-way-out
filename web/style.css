@@ -257,3 +257,7 @@ html { scrollbar-color: var(--ink) var(--ground); caret-color: var(--red); }
 
 .citypick { display: inline-block; margin-top: .4rem; font: 700 .95rem "Sofia Sans Condensed", sans-serif; }
 .citypick select { font: inherit; padding: .2rem .4rem; border: 2px solid #161616; background: #fff; }
+
+.exports { margin: .8rem 0 0; display: flex; gap: .5rem; flex-wrap: wrap; }
+.exports button { font: 700 .95rem "Sofia Sans Condensed", sans-serif; padding: .35rem .7rem; border: 2px solid #161616; background: #fff; cursor: pointer; }
+.exports button:hover, .exports button:focus-visible { background: #161616; color: #fff; }

@@ -1,6 +1,6 @@
 import init, { RelateDb } from "../vendor/relate.js";
 import { Graph, Q } from "./graph.js";
-import { RoadMap } from "./map.js";
+import { RoadMap, decodePolyline } from "./map.js";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -51,6 +51,24 @@ async function boot() {
     foot.innerHTML = foot.innerHTML.replace(/Terrain from.*?Runs on/s, "Runs on");
     document.querySelector("#snapshot").closest("p").previousElementSibling.textContent = `A planning aid, not an evacuation order. In an emergency, follow alerts from ${CITY_NAME}.`;
   }
+  const k = dump.road_keys, ix = (n) => k.indexOf(n);
+  const save = (name, type, body) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  };
+  const single = () => dump.roads.filter((r) => r[ix("in_city")] && r[ix("single_route")]);
+  $("export-csv")?.addEventListener("click", () => {
+    const byStreet = new Map();
+    for (const r of single()) { const n = r[ix("name")] || "(unnamed)", s = byStreet.get(n) || { homes: 0, segments: 0 }; s.homes += r[ix("homes")]; s.segments++; byStreet.set(n, s); }
+    const rows = [...byStreet].sort((a, b) => b[1].homes - a[1].homes).map(([n, s]) => `"${n.replace(/"/g, '""')}",${s.homes},${s.segments}`);
+    save(`${CITY}-one-way-out.csv`, "text/csv", ["street,homes_on_single_route_segments,segments", ...rows].join("\n"));
+  });
+  $("export-geojson")?.addEventListener("click", () => save(`${CITY}-one-way-out.geojson`, "application/geo+json", JSON.stringify({
+    type: "FeatureCollection",
+    features: single().map((r) => ({ type: "Feature", properties: { name: r[ix("name")], homes: r[ix("homes")], outlet_road: r[ix("outlet")], homes_behind_outlet: r[ix("outlet_homes")] },
+      geometry: { type: "LineString", coordinates: decodePolyline(r[ix("geom")]).map(([la, lo]) => [lo, la]) } })),
+  })));
+  $("copy-link")?.addEventListener("click", async (e) => { await navigator.clipboard?.writeText(location.href); e.target.textContent = "Link copied"; setTimeout(() => (e.target.textContent = "Copy link to this view"), 1800); });
   const sel = $("city-pick");
   if (sel) {
     sel.innerHTML = CITIES.map(([k, n]) => `<option value="${k}"${k === CITY ? " selected" : ""}>${n}</option>`).join("");
@@ -274,6 +292,7 @@ function clearSelection() {
 function selectStreet(key, { road = null, junction = null, fly = true, keepLog = false, ms = 420 } = {}) {
   if (!keepLog) graph.log = [];
   clearSelection();
+  if (key) history.replaceState(null, "", `?city=${CITY}&street=${encodeURIComponent(key)}`);
   const name = key ? keyToName.get(key) : null;
   const ids = key ? keyRoads.get(key) || [] : road ? [road.id] : [];
   const { stretches, city } = key ? graph.street(key) : { stretches: [], city: [] };
