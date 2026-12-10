@@ -23,7 +23,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+from pathlib import Path
 
 import relate
 
@@ -188,7 +190,26 @@ def cmd_push_neo4j(a):
     push_neo4j.main(a.region, a.wipe)
 
 
+def load_dotenv(*dirs):
+    """Fill os.environ from KEY=VALUE lines of the first .env found in dirs.
+
+    README and .env.example tell people to put ANTHROPIC_API_KEY / NEO4J_* in .env.
+    Variables already set, and empty values, are left alone.
+    """
+    for d in dirs:
+        f = Path(d) / ".env"
+        if not f.is_file():
+            continue
+        for line in f.read_text(encoding="utf-8-sig").splitlines():
+            k, eq, v = line.partition("=")
+            k, v = k.strip(), v.strip().strip("\"'")
+            if eq and k and not k.startswith("#") and v:
+                os.environ.setdefault(k, v)
+        return
+
+
 def main(argv=None):
+    load_dotenv(Path.cwd(), Path(__file__).resolve().parents[1])
     ap = argparse.ArgumentParser(prog="onewayout", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", default="berkeley", choices=sorted(REGIONS))
