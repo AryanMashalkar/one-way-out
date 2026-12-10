@@ -10,6 +10,8 @@ Berkeley paid consultants for a study in 2024. From open map data alone, One Way
 Out finds **128 of the 141 street entries in the city's own table**, covering **1,406 of
 its 1,461 parcels (96%)**, and points to 48 more streets the table does not list.
 
+**Against a naive count:** counting only homes on dead-end roads misses 19% of Berkeley's one-way-out homes (533 of 2,858), 31% in Boulder, 30% in Tiburon. The closure test finds them all; NetworkX agrees. See [`results/head-to-head.md`](results/head-to-head.md).
+
 **Live map:** https://aryanmashalkar.github.io/one-way-out/ (runs Relate in your
 browser tab; nothing to install).
 
