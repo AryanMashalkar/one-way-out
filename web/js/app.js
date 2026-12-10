@@ -7,7 +7,12 @@ const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const OPENING_STREET = "panoramic way";
+const CITIES = [["berkeley", "Berkeley"], ["tiburon", "Tiburon"], ["mill-valley", "Mill Valley"], ["los-gatos", "Los Gatos"],
+  ["orinda", "Orinda"], ["piedmont", "Piedmont"], ["sausalito", "Sausalito"], ["lafayette", "Lafayette"]];
+const asked_city = new URLSearchParams(location.search).get("city");
+const CITY = CITIES.some(([k]) => k === asked_city) ? asked_city : "berkeley";
+const CITY_NAME = CITIES.find(([k]) => k === CITY)[1];
+let OPENING_STREET = "panoramic way";
 
 let graph, map, dump;
 let nameToKey = new Map(), keyToName = new Map(), keyRoads = new Map();
@@ -25,10 +30,32 @@ async function boot() {
   // The map needs only the JSON; start the 2.7 MB WASM now but do not wait for it to draw.
   const wasmReady = init({ module_or_path: "vendor/relate_bg.wasm" });
   wasmReady.catch(() => {});
-  const res = await fetch("data/berkeley.json");
+  const res = await fetch(`data/${CITY}.json`);
   if (!res.ok) throw new Error(`could not fetch the road data (${res.status})`);
   dump = await res.json();
 
+  if (CITY !== "berkeley") {
+    // The street whose one road strands the most homes inside the city opens first.
+    const k = dump.road_keys, i = (n) => k.indexOf(n), best = dump.roads.filter((r) => r[i("in_city")] && r[i("bridge")] && r[i("outlet")] === r[i("id")] && r[i("name")])
+      .sort((a, b) => b[i("trapped_homes")] - a[i("trapped_homes")])[0];
+    const hit = best && dump.streets.find(([, n]) => n === best[i("name")]);
+    if (hit) OPENING_STREET = hit[0];
+    document.title = `One Way Out: ${CITY_NAME} streets with a single route to safety`;
+    document.querySelector(".brand p").textContent = `${CITY_NAME} streets where every route to safety runs through a single road.`;
+    document.querySelector('.story [data-step="city"]')?.closest("li")?.remove();
+    document.querySelector('input[value="compare"]')?.closest("label")?.remove();
+    $("map").closest(".map")?.setAttribute("aria-label", `Map of ${CITY_NAME} roads`);
+    document.querySelector('label[for="q"]').textContent = `Street in ${CITY_NAME}`;
+    $("boot-text").textContent = `Loading ${CITY_NAME}'s roads into Relate`;
+    const foot = document.querySelector("#snapshot").parentElement;
+    foot.innerHTML = foot.innerHTML.replace(/Terrain from.*?Runs on/s, "Runs on");
+    document.querySelector("#snapshot").closest("p").previousElementSibling.textContent = `A planning aid, not an evacuation order. In an emergency, follow alerts from ${CITY_NAME}.`;
+  }
+  const sel = $("city-pick");
+  if (sel) {
+    sel.innerHTML = CITIES.map(([k, n]) => `<option value="${k}"${k === CITY ? " selected" : ""}>${n}</option>`).join("");
+    sel.addEventListener("change", () => { location.search = `?city=${sel.value}`; });
+  }
   for (const [key, name] of dump.streets) { nameToKey.set(name, key); keyToName.set(key, name); }
   for (const row of dump.roads) {
     const name = row[dump.road_keys.indexOf("name")], id = row[dump.road_keys.indexOf("id")];
@@ -38,7 +65,7 @@ async function boot() {
     keyRoads.get(key).push(id);
   }
   $("street-names").innerHTML = [...keyToName.values()].sort().map((n) => `<option value="${esc(n)}">`).join("");
-  $("snapshot").textContent = new Date(dump.region.snapshot + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  $("snapshot").textContent = new Date(dump.region.snapshot.length > 10 ? dump.region.snapshot : dump.region.snapshot + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   // Draw the plain road map straight away; Relate loads behind it.
   map = new RoadMap($("map"), dump, { theme: "atlas" });
@@ -47,7 +74,7 @@ async function boot() {
   map.onDraw = drawScale;
   map.fitCity();
   wireMap();
-  loadTerrain();
+  if (CITY === "berkeley") loadTerrain();
 
   await wasmReady;
   graph = new Graph(RelateDb, dump);
@@ -198,7 +225,7 @@ function wirePanel() {
     const key = nameToKey.get(raw) || findKey(raw);
     if (!key) {
       const hint = $("find-hint");
-      hint.textContent = `No Berkeley street called "${raw}" in the map data. Try the full name, like "Grizzly Peak Boulevard".`;
+      hint.textContent = `No ${CITY_NAME} street called "${raw}" in the map data. Try the full name, like "Grizzly Peak Boulevard".`;
       hint.classList.add("bad");
       return;
     }
@@ -369,7 +396,7 @@ function renderRoute(route) {
 }
 
 function renderCity(c) {
-  if (!c.key) return "";
+  if (!c.key || CITY !== "berkeley") return "";
   if (!c.city.length) {
     return `<div class="block"><h2>Berkeley's own list</h2><p class="muted">${esc(c.name)} is not in the city's 2024 SB 99 table${c.stretches.length ? ", although Relate finds a stretch with one way out." : "."}</p></div>`;
   }

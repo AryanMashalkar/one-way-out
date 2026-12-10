@@ -254,3 +254,6 @@ html { scrollbar-color: var(--ink) var(--ground); caret-color: var(--red); }
 @media (prefers-reduced-motion: reduce) {
   .sign.enter { animation: none; }
 }
+
+.citypick { display: inline-block; margin-top: .4rem; font: 700 .95rem "Sofia Sans Condensed", sans-serif; }
+.citypick select { font: inherit; padding: .2rem .4rem; border: 2px solid #161616; background: #fff; }
