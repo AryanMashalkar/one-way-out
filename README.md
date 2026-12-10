@@ -23,7 +23,9 @@ browser tab; nothing to install).
 | `pip install -e . && onewayout demo` | A 30-second tour of the committed store: street, closure, fire, top roads, each rolled back. |
 | `pip install -e . && onewayout street "Panoramic Way"` | The committed single-file store (`store/berkeley.rl`) answers from a terminal, no server. |
 | `onewayout --region paradise exits` | The Camp Fire backtest: 8 road-disjoint routes off the ridge, NetworkX agrees. |
-| `pytest -q` | 22 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
+| `onewayout fetch "Mill Valley" && onewayout --region mill-valley verify` | A second city, built from OpenStreetMap with no per-city code; NetworkX agrees on all 870 only-way-out roads ([results](results/mill-valley.md)). |
+| `docker compose up -d`, then `onewayout push-neo4j --wipe` and `python scripts/gds_crosscheck.py` | The store copied into real Neo4j 5; four Cypher queries return the same answers, and every outlet road is a Neo4j GDS bridge ([results](results/neo4j-parity.md), [queries.cypher](queries.cypher)). |
+| `pytest -q` | 23 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
 
 ![Dropping a fire on the map, then asking the graph in plain English](docs/img/demo.gif)
 
@@ -130,7 +132,7 @@ onewayout compare                     # rewrites results/berkeley.md
 onewayout verify                      # NetworkX cross-check, about a minute
 onewayout bench                       # median and p95 ms of the what-ifs, rewrites results/bench.md
 onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
-pytest -q                             # 22 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
+pytest -q                             # 23 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
 node --test tests/web_parity.test.mjs # browser engine parity, Node 22
 ```
 
@@ -295,7 +297,16 @@ alerts.
 - Emergency-only exits (gated fire roads, footpaths) are not modelled. The city's
   table marks some of these; the map shows the mark.
 - The live page downloads about 4.5 MB on a first visit (the Relate WASM is 2.7 MB compressed);
-  the map draws as soon as the road data is in, and Relate finishes loading behind it.
+  the map draws as soon as the road data is in, and Relate finishes loading behind it. Measured
+  with headless Chrome, cache off, on a slow link (about 0.3 MB/s): map drawn at about 6 s,
+  clicks live at 17 to 23 s. On a normal connection both are a few seconds.
+- Counting is not routing. It says which homes lose every road, not how long an evacuation
+  takes, how many cars a road holds, or what traffic does. Treat it as a planning aid.
+- OpenStreetMap is volunteer data. A missing road or a mis-tagged one-way changes the counts; the
+  96% parcel match against the city's table is the check on that, and it is not 100%.
+- The Neo4j parity run in `results/neo4j-parity.md` was on a local Neo4j 5 container, not AuraDB.
+- The `ask` transcript in `results/ask-transcript.md` is from Gemini; the Claude path is the same
+  tools and is covered by a test with a stand-in for the API.
 - The city counts parcels and One Way Out counts buildings, so the numbers are
   close but never equal.
 

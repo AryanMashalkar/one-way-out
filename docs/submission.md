@@ -19,6 +19,15 @@ Record at 1440 x 900, browser zoom 100%. **Load the live page once before record
 | 1:42 | "Closures take 30 milliseconds. The tests run on Linux and Windows in CI." | `results/bench.md` table, then the green CI run (6 s). |
 | 1:50 | "One Way Out. Find the road your street can't lose." | End card: the live link and the repo. |
 
+## Fix before recording again
+
+Three on-screen numbers disagree. Settled from the code:
+
+- **0:53, "121" vs "29".** Both are right for different fires. `onewayout fire 37.867 -122.251` (400 m radius) gives 99 roads, 461 homes, 121 stranded; `tests/web_parity.test.mjs` proves the page gives the same at that point. The panel in the video (44 roads, 256 homes, 29 stranded) is a fire the clicker dropped elsewhere. Click the page's default spot (below Panoramic Hill) so both show 121, or say "a fire" in the CLI and "another fire" on the page.
+- **1:24, "In Berkeley, it's 10."** It is 10 percent: 282 of 2,749 local road segments inside city limits. Say "in Berkeley, 10 percent."
+- **Final terminal, 4,643 homes vs "2,858 homes have one road".** Both are queries on the same store. 2,858 is the 282 single-route roads inside Berkeley's city limits; 4,643 is all 731 single-route roads in the extract, which includes the margin around the city. Narrate "2,858 homes in Berkeley", or make the terminal line say "inside city limits" (add `r.in_city` to the query shown).
+- Add 10 seconds: `onewayout ask` answering with its tool calls (transcript in `results/ask-transcript.md`; it was run with Gemini, so say "asks an AI agent", not "asks Claude", unless you re-run with a Claude key).
+
 ## Devpost text
 
 **Tagline:** Find the homes that have only one road to safety, with a Relate graph of every street in Berkeley.
