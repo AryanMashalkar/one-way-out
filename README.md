@@ -35,7 +35,7 @@ browser tab; nothing to install).
 | Open [`map.html?city=tiburon`](https://aryanmashalkar.github.io/one-way-out/map.html?city=tiburon) and use the **City** menu | Eight cities in the same explorer, one of them outside California (Boulder, Colorado: `onewayout fetch Boulder --state Colorado`, NetworkX agrees on all 1,627 only-way-out roads), each loaded into Relate in your browser. Copy a link to any street, or download the city's single-route streets as CSV or GeoJSON. |
 | `onewayout hazard` | Single-route homes per CAL FIRE hazard zone: 358 homes in Very High or High zones have one way out. See `results/hazard.md`. |
 | `python scripts/neo4j_official_mcp.py "..."` | Neo4j's official MCP server (read-only) against AuraDB: Gemini writes the Cypher and gets 218. See `results/neo4j-official-mcp.md`. |
-| `pytest -q` | 26 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
+| `pytest -q` | 25 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
 
 ![Dropping a fire on the map, then asking the graph in plain English](docs/img/demo.gif)
 
@@ -177,7 +177,7 @@ onewayout compare                     # rewrites results/berkeley.md
 onewayout verify                      # NetworkX cross-check, about a minute
 onewayout bench                       # median and p95 ms of the what-ifs, rewrites results/bench.md
 onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
-pytest -q                             # 26 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
+pytest -q                             # 25 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
 node --test tests/web_parity.test.mjs # browser engine parity, Node 22
 ```
 
