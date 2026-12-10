@@ -9,7 +9,9 @@ call against the Relate store, and the agent prints each call as it happens so
 you can see where the answer came from.
 
 Needs an Anthropic credential: `ant auth login`, or ANTHROPIC_API_KEY in the
-environment (see .env.example). Nothing else in the project needs one.
+environment (see .env.example). With GEMINI_API_KEY set and no Anthropic key, or
+ONEWAYOUT_PROVIDER=gemini, the same MCP tools go to Gemini instead. Nothing else
+in the project needs a key.
 """
 from __future__ import annotations
 
@@ -31,12 +33,49 @@ SYSTEM = (
 MODEL = os.environ.get("ONEWAYOUT_MODEL", "claude-opus-5-5")
 
 
+def _gemini():
+    p = os.environ.get("ONEWAYOUT_PROVIDER", "").lower()
+    return p == "gemini" or (not p and os.environ.get("GEMINI_API_KEY")
+                             and not os.environ.get("ANTHROPIC_API_KEY"))
+
+
+GEMINI_MODEL = os.environ.get("ONEWAYOUT_MODEL", "gemini-3.5-flash")
+
+
 def _short(obj, n=160):
     s = json.dumps(obj, default=str)
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
+async def ask_gemini(question: str, region: str = "berkeley", out=sys.stdout) -> str:
+    from google import genai
+    from google.genai import types
+    from mcp import ClientSession
+    from mcp.client.stdio import StdioServerParameters, stdio_client
+
+    server = StdioServerParameters(
+        command=sys.executable,
+        args=["-m", "onewayout.cli", "--region", region, "serve-mcp"],
+    )
+    async with stdio_client(server) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            resp = await genai.Client().aio.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=question,
+                config=types.GenerateContentConfig(system_instruction=SYSTEM, tools=[session]),
+            )
+    for call in resp.automatic_function_calling_history or []:
+        for part in call.parts or []:
+            if part.function_call:
+                print(f"  → {part.function_call.name} {_short(dict(part.function_call.args or {}))}",
+                      file=out, flush=True)
+    return (resp.text or "").strip()
+
+
 async def ask(question: str, region: str = "berkeley", out=sys.stdout) -> str:
+    if _gemini():
+        return await ask_gemini(question, region, out)
     try:
         from anthropic import AsyncAnthropic
         from anthropic.lib.tools.mcp import async_mcp_tool
@@ -77,11 +116,14 @@ async def ask(question: str, region: str = "berkeley", out=sys.stdout) -> str:
 
 def main(question: str, region: str = "berkeley") -> None:
     try:  # fail before the header, not after it
-        import anthropic  # noqa: F401
+        if _gemini():
+            import google.genai  # noqa: F401
+        else:
+            import anthropic  # noqa: F401
     except ImportError:
-        sys.exit("The agent needs the Anthropic SDK: pip install -e '.[agent]'")
+        sys.exit("The agent needs an SDK: pip install -e '.[agent]' (Anthropic) or '.[gemini]'")
     # Windows pipes default to cp1252, which cannot print the arrow in tool-call lines.
     sys.stdout.reconfigure(encoding="utf-8")
-    print(f"Asking {MODEL}, with the One Way Out MCP tools:\n", flush=True)
+    print(f"Asking {GEMINI_MODEL if _gemini() else MODEL}, with the One Way Out MCP tools:\n", flush=True)
     text = asyncio.run(ask(question, region))
     print("\n" + text)

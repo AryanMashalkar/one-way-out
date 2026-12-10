@@ -75,3 +75,16 @@ def test_missing_sdk_fails_before_the_header(monkeypatch, capsys):
         agent.main("hi")
     assert "pip install" in str(e.value)
     assert "Asking" not in capsys.readouterr().out
+
+
+def test_gemini_is_picked_only_when_asked_or_when_it_is_the_only_key(monkeypatch):
+    from onewayout import agent
+    for k in ("ONEWAYOUT_PROVIDER", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    assert not agent._gemini()
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    assert agent._gemini()
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "y")
+    assert not agent._gemini()
+    monkeypatch.setenv("ONEWAYOUT_PROVIDER", "gemini")
+    assert agent._gemini()
