@@ -44,6 +44,13 @@ Three on-screen numbers disagree. Settled from the code:
 
 **Tagline:** Find the homes that have only one road to safety, with a Relate graph of every street in Berkeley.
 
+**Try it in 10 seconds:** open the live map, https://aryanmashalkar.github.io/one-way-out/ , and press **Close this road** on Panoramic Way. Relate removes the road inside a transaction, asks again who can still get out, and rolls it back: 218 homes are cut off, all in your browser tab with nothing to install.
+
+**Live map:** https://aryanmashalkar.github.io/one-way-out/
+**Code:** https://github.com/AryanMashalkar/one-way-out
+
+*Note for judges:* the "Ask the graph" box on the live page takes your own Anthropic or Gemini key, and `onewayout ask` uses your own Anthropic key. No key is bundled or needed for anything else.
+
 **Pitch:** One Way Out finds the homes with only one road to safety. One `.rl` Relate store, queried in the browser through relate-wasm, with the same Cypher on Neo4j and a parity check. It finds 128 of the 141 streets in Berkeley's own SB 99 table (96% of parcels) plus 48 the table omits. A naive dead-end count misses 19% of Berkeley's one-way-out homes, 31% in Boulder and 30% in Tiburon. In the 2018 Camp Fire backtest, Paradise had only 8 road-disjoint routes off the ridge, and 63% of its road segments depend on a single road, against 10% in Berkeley. The same fetch command also built Tiburon, Mill Valley and Boulder, Colorado (with a FEMA National Risk Index wildfire layer). Precision on the hardest group is 15 of 20; the misses are streets whose far end touches footpaths or stairs, which the car-only graph ignores.
 
 ### Inspiration
