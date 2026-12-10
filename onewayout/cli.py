@@ -11,6 +11,7 @@
     onewayout build                         rebuild the store from the raw OpenStreetMap extract
     onewayout query "MATCH ... RETURN ..."  read-only Cypher against the store
     onewayout export-web                    write the browser map's graph dump from the store
+    onewayout bench                         time the what-if queries (results/bench.md)
     onewayout serve-mcp                     MCP server for AI agents (stdio)
     onewayout fetch "Mill Valley"           build a store for any California city from OpenStreetMap
     onewayout --region paradise exits       Camp Fire backtest: how many separate roads lead off the ridge
@@ -173,6 +174,11 @@ def cmd_ask(a):
     agent.main(" ".join(a.question), a.region)
 
 
+def cmd_bench(a):
+    from . import bench
+    bench.run(a.region)
+
+
 def cmd_fetch(a):
     from . import fetch
     fetch.main(" ".join(a.city), a.from_file)
@@ -234,6 +240,7 @@ def main(argv=None):
     sub.add_parser("compare", help="compare with the city's table").set_defaults(fn=cmd_compare)
     sub.add_parser("verify", help="independent NetworkX check").set_defaults(fn=cmd_verify)
     sub.add_parser("export-web", help="write web/data/<region>.json for the browser map").set_defaults(fn=cmd_export_web)
+    sub.add_parser("bench", help="time the what-if queries, write results/bench.md").set_defaults(fn=cmd_bench)
     sub.add_parser("serve-mcp", help="MCP server over stdio").set_defaults(fn=cmd_serve_mcp)
     p = sub.add_parser("ask", help="ask a question in plain English (Claude + the MCP tools)")
     p.add_argument("question", nargs="+"); p.set_defaults(fn=cmd_ask)
