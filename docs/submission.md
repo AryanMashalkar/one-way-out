@@ -19,6 +19,10 @@ Record at 1440 x 900, browser zoom 100%. **Load the live page once before record
 | 1:42 | "Closures take 30 milliseconds. The tests run on Linux and Windows in CI." | `results/bench.md` table, then the green CI run (6 s). |
 | 1:50 | "One Way Out. Find the road your street can't lose." | End card: the live link and the repo. |
 
+## v6 video
+
+`one-way-out-demo-v6.mp4` adds the Fix it and hazard-zone scenes (about 2:10). `one-way-out-demo-v6-nomusic.mp4` is the same cut without background music (narration and sound effects only): use it if the music license is in doubt. `one-way-out-demo-30s.mp4` is a 30 s cut of v5.
+
 ## Fix before recording again
 
 Three on-screen numbers disagree. Settled from the code:
@@ -45,6 +49,10 @@ In a wildfire, a street with one way out is a trap. California's SB 99 now asks 
 - `onewayout ask "..."`: Claude answers plain-English questions through those MCP tools and shows every tool call it made.
 - `onewayout push-neo4j`: copies the whole graph into Neo4j or AuraDB with a point index, then runs the same Cypher on both engines to prove the copy gives the same answers.
 
+- **Fix it**: for any chokepoint, Relate adds the shortest possible new link as a road inside a transaction, asks again who can get out, and rolls it back. Panoramic Way: a 56 m link frees all 218 homes. A straight line between existing junctions, not a design.
+- Eight cities in one explorer (`map.html?city=...`), including Boulder, Colorado, each loaded into Relate in the browser; share a link to any street or download a city's single-route streets as CSV or GeoJSON.
+- Joins each California city to CAL FIRE hazard zones: in Berkeley, 358 homes in Very High or High zones have one way out.
+- Neo4j's official MCP server (read-only) reads the AuraDB copy; the model there is Gemini.
 - `onewayout fetch "Any Town"` builds the same graph for any California city from OpenStreetMap in one command.
 - Backtests the method on Paradise, where the 2018 Camp Fire trapped evacuees: from the map alone it finds the town's ways off the ridge (Skyway, Clark, Pentz, Neal, Honey Run, upper Skyway; NIST counts five egress arteries, all closed by fire that day) and shows 63% of Paradise's local road segments have one way out, against 10% in Berkeley.
 
