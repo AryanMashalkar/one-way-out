@@ -62,3 +62,16 @@ def test_ask_runs_the_tool_loop(monkeypatch):
     tools = {t["name"] for t in FakeClaude.seen[0]["tools"]}
     assert {"check_street", "simulate_closure", "simulate_fire", "cypher"} <= tools
     assert FakeClaude.seen[0]["model"] == agent.MODEL
+
+
+def test_missing_sdk_fails_before_the_header(monkeypatch, capsys):
+    import sys
+
+    import pytest
+
+    from onewayout import agent
+    monkeypatch.setitem(sys.modules, "anthropic", None)
+    with pytest.raises(SystemExit) as e:
+        agent.main("hi")
+    assert "pip install" in str(e.value)
+    assert "Asking" not in capsys.readouterr().out

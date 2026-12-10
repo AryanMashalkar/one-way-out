@@ -76,6 +76,12 @@ async def ask(question: str, region: str = "berkeley", out=sys.stdout) -> str:
 
 
 def main(question: str, region: str = "berkeley") -> None:
+    try:  # fail before the header, not after it
+        import anthropic  # noqa: F401
+    except ImportError:
+        sys.exit("The agent needs the Anthropic SDK: pip install -e '.[agent]'")
+    # Windows pipes default to cp1252, which cannot print the arrow in tool-call lines.
+    sys.stdout.reconfigure(encoding="utf-8")
     print(f"Asking {MODEL}, with the One Way Out MCP tools:\n", flush=True)
     text = asyncio.run(ask(question, region))
     print("\n" + text)
