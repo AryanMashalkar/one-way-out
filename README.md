@@ -27,11 +27,35 @@ browser tab; nothing to install).
 | `onewayout --region paradise exits` | The Camp Fire backtest: 8 road-disjoint routes off the ridge, NetworkX agrees. |
 | `onewayout --region mill-valley build && onewayout --region mill-valley verify` | A second city, built from OpenStreetMap with no per-city code; NetworkX agrees on all 870 only-way-out roads ([results](results/mill-valley.md)). |
 | `docker compose up -d`, then `onewayout push-neo4j --wipe` and `python scripts/gds_crosscheck.py` | The store copied into real Neo4j 5; four Cypher queries return the same answers, and every outlet road is a Neo4j GDS bridge ([results](results/neo4j-parity.md), [queries.cypher](queries.cypher)). |
-| `pytest -q` | 23 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
+| Close Panoramic Way, then press **Fix it** | Relate adds a 56 m link as a road in a transaction, asks again, and takes it back: all 218 homes can get out. Also `onewayout fix`. |
+| Open [`map.html?city=tiburon`](https://aryanmashalkar.github.io/one-way-out/map.html?city=tiburon) and use the **City** menu | Eight cities in the same explorer, each loaded into Relate in your browser. Copy a link to any street, or download the city's single-route streets as CSV or GeoJSON. |
+| `onewayout hazard` | Single-route homes per CAL FIRE hazard zone: 358 homes in Very High or High zones have one way out. See `results/hazard.md`. |
+| `python scripts/neo4j_official_mcp.py "..."` | Neo4j's official MCP server (read-only) against AuraDB: Gemini writes the Cypher and gets 218. See `results/neo4j-official-mcp.md`. |
+| `pytest -q` | 26 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
 
 ![Dropping a fire on the map, then asking the graph in plain English](docs/img/demo.gif)
 
 ![Panoramic Way: one way out, 218 homes behind a 14 m stretch](docs/img/panoramic-way.png)
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  OSM[OpenStreetMap extract] --> B[onewayout build]
+  CITY[City SB 99 table] --> B
+  B --> S[(Relate store, one .rl file)]
+  S --> Q[Cypher: closure, fire, fix, hazard]
+  S --> W[web export JSON]
+  W --> WASM[Relate in the browser, WASM]
+  Q --> CLI[CLI and tests]
+  Q --> MCP[MCP server, custom]
+  S --> PUSH[push-neo4j]
+  PUSH --> N4[(Neo4j 5 / AuraDB)]
+  N4 --> GDS[GDS bridges check, local]
+  N4 --> OMCP[Official Neo4j MCP, read-only]
+  MCP --> LLM[Claude or Gemini]
+  OMCP --> LLM
+```
 
 ## Use case
 
@@ -134,7 +158,7 @@ onewayout compare                     # rewrites results/berkeley.md
 onewayout verify                      # NetworkX cross-check, about a minute
 onewayout bench                       # median and p95 ms of the what-ifs, rewrites results/bench.md
 onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
-pytest -q                             # 23 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
+pytest -q                             # 26 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
 node --test tests/web_parity.test.mjs # browser engine parity, Node 22
 ```
 
@@ -289,6 +313,12 @@ Home counts are left out: OpenStreetMap today maps only a fraction of the
 buildings that stood in 2018.
 
 ## Limits
+
+- Precision of the flagged streets is not measured; recall against the city table is. See `results/precision.md` for a small imagery spot check and what it does and does not show.
+- Hazard zones come from a county mirror of CAL FIRE's 2025 LRA map, for Berkeley only. A road takes the zone at its midpoint.
+- **Fix it** draws a straight line between existing junctions. It shows where a link would help, not that one can be built.
+- Accessibility was checked with axe-core (WCAG 2.2 AA, 0 violations on both pages), not with a screen reader or full keyboard test.
+- GitHub Pages serves gzip, not brotli, so the first load of the 2.7 MB engine is bandwidth-bound; a service worker makes repeat visits instant.
 
 This is a planning aid, not an evacuation order. In an emergency, follow official
 alerts.
