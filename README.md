@@ -23,7 +23,7 @@ browser tab; nothing to install).
 | `pip install -e . && onewayout demo` | A 30-second tour of the committed store: street, closure, fire, top roads, each rolled back. |
 | `pip install -e . && onewayout street "Panoramic Way"` | The committed single-file store (`store/berkeley.rl`) answers from a terminal, no server. |
 | `onewayout --region paradise exits` | The Camp Fire backtest: 8 road-disjoint routes off the ridge, NetworkX agrees. |
-| `pytest -q` | 21 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
+| `pytest -q` | 22 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
 
 ![Dropping a fire on the map, then asking the graph in plain English](docs/img/demo.gif)
 
@@ -130,7 +130,7 @@ onewayout compare                     # rewrites results/berkeley.md
 onewayout verify                      # NetworkX cross-check, about a minute
 onewayout bench                       # median and p95 ms of the what-ifs, rewrites results/bench.md
 onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
-pytest -q                             # 21 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
+pytest -q                             # 22 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
 node --test tests/web_parity.test.mjs # browser engine parity, Node 22
 ```
 
