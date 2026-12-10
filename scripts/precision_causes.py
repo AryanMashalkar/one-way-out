@@ -34,14 +34,17 @@ rows = [r for r in csv.DictReader(open(ROOT / "results/precision_check.csv", enc
 for r in rows:
     ws = [w for w in W if w[2] == r["street"]]
     ends = {n for w in ws for n in (w[-1][0], w[-1][-1]) if cnt[n] == 1}
-    if not ends:
-        print(r["street"], "| no dead-end node in the extract (cause is elsewhere)")
-        continue
+    if not ends:  # no true dead end: look at every way end, the pocket's edge is somewhere on the street
+        ends = {n for w in ws for n in (w[-1][0], w[-1][-1])}
     parts = "".join(f'way(around:30,{N[e][1]},{N[e][2]})["highway"];' for e in ends)
     res = overpass(f"[out:json][timeout:60];({parts});out tags;")
     if res is None:
         print(r["street"], "| overpass unreachable")
         continue
+    in_graph = {w[0] for w in W}
     left_out = sorted({(e["tags"].get("highway"), e["tags"].get("name") or "", e["tags"].get("access") or "") for e in res["elements"] if e["tags"].get("highway") in EX})
-    print(r["street"], "| dead ends:", len(ends), "| left-out ways within 30 m:", left_out[:5] or "none")
+    missing = sorted({(e["id"], e["tags"].get("highway"), e["tags"].get("name") or "") for e in res["elements"] if e["tags"].get("highway") not in EX and e["id"] not in in_graph})
+    if missing:
+        print("   ways of a normal road type within 30 m that are NOT in the graph:", missing[:5])
+    print(r["street"], "| way ends checked:", len(ends), "| left-out ways within 30 m:", left_out[:5] or "none")
     time.sleep(3)

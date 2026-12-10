@@ -10,7 +10,7 @@ Berkeley paid consultants for a study in 2024. From open map data alone, One Way
 Out finds **128 of the 141 street entries in the city's own table**, covering **1,406 of
 its 1,461 parcels (96%)**, and points to 48 more streets the table does not list.
 
-**Checked by hand:** 15 of 20 sampled flagged streets (the hardest group, the ones the city's table omits) really have one road out; the five misses and their causes are in [`results/precision.md`](results/precision.md).
+**Checked by hand:** 15 of 20 sampled flagged streets (the hardest group, the ones the city's table omits) really have one road out; the five misses and their likely causes (all excluded paths, steps or service roads) are in [`results/precision.md`](results/precision.md).
 
 **Against a naive count:** counting only homes on dead-end roads misses 19% of Berkeley's one-way-out homes (533 of 2,858), 31% in Boulder, 30% in Tiburon. The closure test finds them all; NetworkX agrees. See [`results/head-to-head.md`](results/head-to-head.md).
 
@@ -333,7 +333,7 @@ buildings that stood in 2018.
 
 ## Limits
 
-- **Precision, measured on a sample: 15 of 20 (75%).** The 20 are evenly spaced picks from the 48 streets the graph flags and the city table omits, checked in Street View by one person. Two of the five misses trace to footways and cycleways the graph leaves out. See `results/precision.md`.
+- **Precision, measured on a sample: 15 of 20 (75%).** The 20 are evenly spaced picks from the 48 streets the graph flags and the city table omits, checked in Street View by one person. All five misses have excluded footways, cycleways, steps or service roads near them (three clear, two probable). See `results/precision.md`.
 - Boulder's hazard column is the FEMA National Risk Index wildfire rating by census tract, much coarser than CAL FIRE zones; its worst-road numbers are upper bounds like the other cities.
 - Hazard zones come from a county mirror of CAL FIRE's 2025 LRA map, for Berkeley only. A road takes the zone at its midpoint.
 - **Fix it** draws a straight line between existing junctions. It shows where a link would help, not that one can be built.

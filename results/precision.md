@@ -14,13 +14,14 @@ The hard case was chosen on purpose. The 20 streets are evenly spaced picks from
 
 The five misses: Acton Crescent, Heinz Avenue, Marin Avenue, Rose Street, Josephine Street (homes behind them: 44, 29, 9, 5, 5).
 
-**Why the graph got them wrong** (`python scripts/precision_causes.py`, an OpenStreetMap lookup around each street's dead ends):
-- **Acton Crescent:** its far end touches a footway, "Acton Crescent Path", which the graph leaves out.
-- **Josephine Street:** its end touches cycleways named Josephine Street and Napa Avenue, and a footway, all left out.
-- **Heinz Avenue, Marin Avenue:** no dead-end node in the extract; the pocket comes from the shape of the network further in, so these two are not explained by excluded ways. Worth checking against OpenStreetMap by hand.
-- **Rose Street:** the Overpass lookup did not answer, so no cause was found.
+**Why the graph got them wrong** (`python scripts/precision_causes.py`, an OpenStreetMap lookup within 30 m of each street's way ends, listing ways the graph leaves out):
+- **Acton Crescent:** its far end touches a footway, "Acton Crescent Path".
+- **Josephine Street:** its end touches cycleways named Josephine Street and Napa Avenue, and a footway.
+- **Rose Street:** its end touches "Rose Steps", a stairway.
+- **Heinz Avenue:** footways, a service road and a service road marked `destination` sit near its ends. This is the likely cause, but it is not confirmed: Heinz is a long street, so several excluded ways are in range and I did not check which one gives the second exit.
+- **Marin Avenue:** the Ohlone Greenway cycleway and several footways are in range. Same caveat: likely, not confirmed.
 
-So at least two of the five trace to a documented modelling choice: service roads, footways, paths and cycleways are not routes in the graph, so a lane that is really a second exit on foot or bicycle is not seen (see Limits in the README).
+So all five have excluded footways, cycleways, steps or service roads near them. Three (Acton, Josephine, Rose) are clear-cut; two (Heinz, Marin) are probable. The common cause is a modelling choice: the graph counts only roads a car can use, so a second exit that is a path or stairway is invisible to it (see Limits in the README). The reviewer's notes for Heinz and Marin say they "connect through" to other streets; a connection that exists only for walkers would explain it.
 
 **What 75% does and does not say.**
 - It is one person's Street View read of 20 streets, not an audit. Sample error on 20 is large.
