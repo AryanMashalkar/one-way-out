@@ -22,7 +22,7 @@ browser tab; nothing to install).
 | Scroll to **Ask the graph** and paste your own Anthropic or Gemini key | Claude or Gemini answers by calling the same in-tab Relate queries, listing each with its run time. |
 | `pip install -e . && onewayout street "Panoramic Way"` | The committed single-file store (`store/berkeley.rl`) answers from a terminal, no server. |
 | `onewayout --region paradise exits` | The Camp Fire backtest: 8 road-disjoint routes off the ridge, NetworkX agrees. |
-| `pytest -q` | 18 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
+| `pytest -q` | 21 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
 
 ![Dropping a fire on the map, then asking the graph in plain English](docs/img/demo.gif)
 
@@ -127,8 +127,9 @@ onewayout near 37.8665 -122.2440      # nearest junction to a point
 onewayout fire 37.867 -122.251        # what-if wildfire, 400 m radius, rolled back
 onewayout compare                     # rewrites results/berkeley.md
 onewayout verify                      # NetworkX cross-check, about a minute
+onewayout bench                       # median and p95 ms of the what-ifs, rewrites results/bench.md
 onewayout query "MATCH ()-[r:ROAD {bridge: true}]->() RETURN count(r)"
-pytest -q                             # 18 tests (1 needs a scratch Neo4j), about two minutes
+pytest -q                             # 21 tests (1 needs a scratch Neo4j; 1 more skips without `.[agent]`), about a minute
 node --test tests/web_parity.test.mjs # browser engine parity, Node 22
 ```
 
