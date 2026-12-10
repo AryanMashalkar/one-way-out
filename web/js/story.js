@@ -492,7 +492,7 @@ function buildIndex() {
     const ids = r.road_ids.length ? r.road_ids : d.roadsOfKeys(r.keys);
     const ref = ids.length ? map.refOfRoads(ids) : "";
     const ok = r.road_ids.length > 0;
-    return `<li class="${ok ? "found" : "missed"}"><i class="mk" aria-label="${ok ? "found" : "missed"}"></i><span class="st">${esc(r.street)}${r.private_drive && !/^private/i.test(r.street) ? "<small>private drive</small>" : ""}</span><span class="zn">${esc(r.zone)}</span><span class="rf">${ref}</span></li>`;
+    return `<li class="${ok ? "found" : "missed"}"><i class="mk" role="img" aria-label="${ok ? "found" : "missed"}"></i><span class="st">${esc(r.street)}${r.private_drive && !/^private/i.test(r.street) ? "<small>private drive</small>" : ""}</span><span class="zn">${esc(r.zone)}</span><span class="rf">${ref}</span></li>`;
   }).join("");
   const missed = d.rows.filter((r) => !r.road_ids.length);
   const priv = missed.filter((r) => r.private_drive || /^private/i.test(r.street)).length;
