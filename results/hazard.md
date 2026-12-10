@@ -17,3 +17,18 @@ Method and limits:
 - A road takes the zone that contains the midpoint of its two junctions. A road that crosses a zone line goes to one side.
 - Homes are the OpenStreetMap-based counts already on each road, inside city limits (33,571 homes, 2,858 on single-route roads).
 - It joins two public sources. It does not say a fire would reach these homes.
+
+## All cities
+
+| city | homes in city | homes with one way out | homes in Very High zones | of those, one way out | one way out in Very High or High |
+|---|---:|---:|---:|---:|---:|
+| berkeley | 33,571 | 2,858 | 2,011 | 233 | 358 |
+| tiburon | 3,371 | 2,324 | 65 | 0 | 0 |
+| mill-valley | 4,890 | 1,451 | 665 | 330 | 821 |
+| los-gatos | 9,047 | 3,592 | 131 | 88 | 964 |
+| orinda | 1,223 | 655 | 854 | 471 | 490 |
+| piedmont | 4,887 | 485 | 0 | 0 | 0 |
+| sausalito | 2,653 | 679 | 788 | 263 | 519 |
+| lafayette | 1,292 | 607 | 1 | 1 | 230 |
+
+LRA zones only: land the city does not govern (State Responsibility Area) is not in this layer, so a city's hillside edge can fall in "outside mapped zones" or be missing. Same midpoint rule as above.

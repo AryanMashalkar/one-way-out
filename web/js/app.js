@@ -69,6 +69,11 @@ async function boot() {
       geometry: { type: "LineString", coordinates: decodePolyline(r[ix("geom")]).map(([la, lo]) => [lo, la]) } })),
   })));
   $("copy-link")?.addEventListener("click", async (e) => { await navigator.clipboard?.writeText(location.href); e.target.textContent = "Link copied"; setTimeout(() => (e.target.textContent = "Copy link to this view"), 1800); });
+  fetch("data/hazard.json").then((r) => r.json()).then((h) => {
+    const z = h[CITY]; if (!z) return;
+    const rows = Object.entries(z).map(([n, [all, one]]) => `<tr><th scope="row">${n === "NonWildland" ? "Non-wildland" : n}</th><td>${fmt(all)}</td><td>${fmt(one)}</td></tr>`).join("");
+    $("hazard").innerHTML = `<h2>Hazard zones</h2><table><caption class="visually-hidden">Homes by CAL FIRE hazard zone</caption><thead><tr><th scope="col">CAL FIRE zone</th><th scope="col">Homes</th><th scope="col">One way out</th></tr></thead><tbody>${rows}</tbody></table><p class="muted">CAL FIRE LRA zones (2025). A road takes the zone at its midpoint; unincorporated land is not in this layer.</p>`;
+  }).catch(() => {});
   const sel = $("city-pick");
   if (sel) {
     sel.innerHTML = CITIES.map(([k, n]) => `<option value="${k}"${k === CITY ? " selected" : ""}>${n}</option>`).join("");
@@ -430,7 +435,7 @@ function toggleClose() {
   const result = $("close-result"), btn = $("close-btn");
   if (c.closed != null) {
     c.closed = null;
-    map.state.closed = null; map.state.cut = new Set();
+    map.state.closed = null; map.state.cut = new Set(); map.state.connector = null;
     if (c.route) map.state.pen = { ids: c.route.road_ids, p: 1 };
     if (c.stretch) map.state.callout = { id: c.stretch.outlet, title: `${fmt(c.stretch.homes_behind_outlet)} homes`, sub: `behind ${fmt(map.byId.get(c.stretch.outlet).length_m)} m of ${c.stretch.outlet_street || "road"}` };
     result.innerHTML = "";
@@ -454,6 +459,16 @@ function toggleClose() {
   result.innerHTML = out.cut.length
     ? `<div class="result"><p>Closed. Relate now finds <b>${fmt(out.cut.length)} junctions</b> with no road to safety, and <b>${fmt(out.homes)} homes</b> on the streets around them.</p><p class="muted">The road is back in the graph already; the closure only lasted for the query.</p></div>`
     : `<div class="result none"><p>Closed. Every junction can still reach the evacuation network another way.</p></div>`;
+  if (out.cut.length) {
+    result.insertAdjacentHTML("beforeend", `<button type="button" id="fix-btn" class="fixbtn">Fix it: where would one new road help?</button><p class="result fixout" id="fix-out" aria-live="polite" hidden></p>`);
+    $("fix-btn").addEventListener("click", () => {
+      const t0 = performance.now(), r = graph.fix(target), ms = Math.max(1, Math.round(performance.now() - t0)), o = $("fix-out");
+      o.hidden = false;
+      if (!r || r.none) { o.textContent = "No short link found nearby."; return; }
+      map.state.connector = { a: r.a, b: r.b, metres: r.metres }; map.draw();
+      o.innerHTML = `A <b>${fmt(r.metres)} m</b> link frees <b>${fmt(r.freed)} of ${fmt(r.homes)} homes</b>. Relate added it as a road, asked who can get out, and took it back: ${fmt(ms)} ms. A straight line between existing junctions: land, terrain and cost are not modelled.`;
+    });
+  }
   renderHow();
 }
 

@@ -261,3 +261,8 @@ html { scrollbar-color: var(--ink) var(--ground); caret-color: var(--red); }
 .exports { margin: .8rem 0 0; display: flex; gap: .5rem; flex-wrap: wrap; }
 .exports button { font: 700 .95rem "Sofia Sans Condensed", sans-serif; padding: .35rem .7rem; border: 2px solid #161616; background: #fff; cursor: pointer; }
 .exports button:hover, .exports button:focus-visible { background: #161616; color: #fff; }
+
+.hazard table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: .3rem 0; }
+.hazard th, .hazard td { text-align: left; padding: .2rem .3rem; border-bottom: 1px solid #ccc; }
+.hazard td { text-align: right; font-variant-numeric: tabular-nums; }
+.hazard h2 { font-size: 1.1rem; margin: 1rem 0 .2rem; }
