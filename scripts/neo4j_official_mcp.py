@@ -1,6 +1,7 @@
 """Ask Gemini about the graph through Neo4j's OFFICIAL MCP server (mcp-neo4j-cypher), against AuraDB.
 
-    pip install mcp-neo4j-cypher google-genai mcp
+    # use a separate venv: mcp-neo4j-cypher needs mcp<1.23, One Way Out needs mcp>=2
+    pip install mcp-neo4j-cypher google-genai
     export NEO4J_URI=... NEO4J_USERNAME=... NEO4J_PASSWORD=... NEO4J_DATABASE=... GEMINI_API_KEY=...
     python scripts/neo4j_official_mcp.py "How many homes are behind Panoramic Way's one road out?"
 
