@@ -306,7 +306,7 @@ alerts.
   takes, how many cars a road holds, or what traffic does. Treat it as a planning aid.
 - OpenStreetMap is volunteer data. A missing road or a mis-tagged one-way changes the counts; the
   96% parcel match against the city's table is the check on that, and it is not 100%.
-- The Neo4j parity run in `results/neo4j-parity.md` was on a local Neo4j 5 container, not AuraDB.
+- `results/neo4j-parity.md` has the same push on AuraDB Free and on a local Neo4j 5 container; the Graph Data Science bridge check ran on the local container only, because Aura Free has no in-database GDS.
 - The `ask` transcript in `results/ask-transcript.md` is from Gemini; the Claude path is the same
   tools and is covered by a test with a stand-in for the API.
 - The city counts parcels and One Way Out counts buildings, so the numbers are
