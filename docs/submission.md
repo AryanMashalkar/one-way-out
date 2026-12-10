@@ -2,25 +2,22 @@
 
 ## Video script (1 min 55 s)
 
-Record the live page (https://aryanmashalkar.github.io/one-way-out/) at 1440 x 900, browser zoom 100%, then a terminal at a large font. Voice-over in quotes; on-screen action beside it.
+Record at 1440 x 900, browser zoom 100%. **Load the live page once before recording** (a cold first visit downloads about 4.5 MB) and run `onewayout push-neo4j` once so the second run is quick. Record the terminal clips separately at a large font and cut the waits. Judges score on proof, so every claim below has its number on screen.
 
 | Time | Voice-over | On screen |
 | --- | --- | --- |
-| 0:00 | "In a wildfire, every home asks one question: how many roads out do I have?" | Front page, page 1. Let the pink drive-out line draw itself. |
-| 0:07 | "Panoramic Hill in Berkeley. 218 homes, and every one of them leaves through the same 14 metres of road." | Hold on the red mark at the bottom of the hill. |
-| 0:15 | "This is a Relate graph of every road in the city, running inside this browser tab. Close it." | Press **Close this road**. Red spreads up the hill. Open **The query behind the button** for two seconds. |
-| 0:26 | "Click any road and the graph tells you its own way out." | Click two or three roads on the map; drag a little. Type a street in the street index and press **Look up**. |
-| 0:38 | "California's SB 99 makes every city find these streets. Relate closed all 5,152 local roads one by one and asked who could still get out. 2,858 homes have one road." | Scroll to page 2, the whole city in red. |
-| 0:50 | "Fires don't close one road. They close everything in a circle." | Scroll to **What if a fire starts?** The circle appears; red homes outside it. Click **Start a fire somewhere else** and click the map. |
-| 1:02 | "The point index finds every junction inside the fire, closes all their roads at once, and finds the homes outside it that are cut off anyway." | Change the fire size; let the numbers update. |
-| 1:10 | "Then I checked it against the city's own list: 128 of 141 entries, 96 percent of parcels, from open map data alone. Plus 48 streets the list leaves out." | Scroll to the comparison and the index page. |
-| 1:18 | "I ran the same code on Paradise, before the 2018 Camp Fire. Sixty-three percent of its streets have one way out. In Berkeley it's ten." | Terminal: `onewayout --region paradise exits`. |
-| 1:22 | "The same graph file is an MCP server, so an AI agent can ask it, with every number coming from a query." | Terminal: `onewayout ask "A fire starts just below Panoramic Hill. Who is cut off, and which single road matters most?"` Let the tool calls scroll. |
-| 1:34 | "Ask it in the browser, too." | Live page, *Ask the graph*: press Ask; the tool calls list, the map flies to the road. |
-| 1:37 | "And one command copies it into Neo4j, and checks that both engines give the same answers." | Terminal: `onewayout push-neo4j --wipe` ending in four "same" lines, then Neo4j Browser on the Panoramic Way graph. |
-| 1:48 | "One Way Out. Find the road your street can't lose." | Back to page 1. End card: the live link and the repo. |
-
-Tips: run `push-neo4j` once before recording so the second run is quick, and cut any wait in `ask`. Keep the cursor slow.
+| 0:00 | "In a wildfire, every home asks: how many roads out do I have?" | Live page 1; the pink drive-out line draws itself. |
+| 0:06 | "Panoramic Hill, Berkeley. 218 homes, and all of them leave through the same 14 metres of road." | Hold on the red mark. |
+| 0:14 | "This is a Relate graph of the whole city, running in this tab. Close the road." | Press **Close this road**; hold on "Relate answered in" (about 100 ms). Open **The query behind the button** for two seconds. |
+| 0:24 | "Fires don't close one road. They close everything in a circle." | **What if a fire starts?**; drop a fire; the numbers update. Say: "a point-index query, one batch delete, one reachability query, rolled back." |
+| 0:38 | "California's SB 99 makes cities find these streets. Relate closed all 5,152 local roads one at a time. 2,858 homes have one way out." | Page 2, the whole city in red. |
+| 0:48 | "Against the city's own consultant table: 128 of 141 rows, 96 percent of parcels, from open data. And 48 streets the table leaves out." | Comparison page. |
+| 0:58 | "I don't ask you to trust it. A second implementation in NetworkX checks every road and every home count." | Terminal: `onewayout verify` ending in `AGREE: every road and every home count matches`. |
+| 1:08 | "Same code on Paradise before the Camp Fire: 63 percent of its streets have one way out. Berkeley: 10." | Terminal: `onewayout --region paradise exits`; end on the 8 routes. |
+| 1:20 | "The graph is an MCP server. Claude answers from tool calls, and every number is a query." | Terminal: `onewayout ask "..."`, cut to the tool calls and the answer (10 s). |
+| 1:32 | "One command copies it into Neo4j and proves both engines give the same answers." | `onewayout push-neo4j --wipe` ending in the four "same" lines, then Neo4j Browser on Panoramic Way (8 s). |
+| 1:42 | "Closures take 30 milliseconds. The tests run on Linux and Windows in CI." | `results/bench.md` table, then the green CI run (6 s). |
+| 1:50 | "One Way Out. Find the road your street can't lose." | End card: the live link and the repo. |
 
 ## Devpost text
 

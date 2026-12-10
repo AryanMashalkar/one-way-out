@@ -20,6 +20,7 @@ browser tab; nothing to install).
 | Open the [live page](https://aryanmashalkar.github.io/one-way-out/) and press **Close this road** | Relate deletes a road in a transaction, re-asks reachability with `SHORTEST`, rolls back. 218 homes cut off, in your tab. |
 | Scroll to **What if a fire starts?**, then **Start a fire somewhere else** and click the map | A `point.distance` query on the point index closes every road in the circle at once. |
 | Scroll to **Ask the graph** and paste your own Anthropic or Gemini key | Claude or Gemini answers by calling the same in-tab Relate queries, listing each with its run time. |
+| `pip install -e . && onewayout demo` | A 30-second tour of the committed store: street, closure, fire, top roads, each rolled back. |
 | `pip install -e . && onewayout street "Panoramic Way"` | The committed single-file store (`store/berkeley.rl`) answers from a terminal, no server. |
 | `onewayout --region paradise exits` | The Camp Fire backtest: 8 road-disjoint routes off the ridge, NetworkX agrees. |
 | `pytest -q` | 21 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
@@ -242,6 +243,21 @@ From [`results/berkeley.md`](results/berkeley.md):
 
 ![The city's list against the map](docs/img/compare.png)
 
+## Measured
+
+`onewayout bench` (20 runs after a warm-up, CLI engine, read-only store, Windows, Python 3.13;
+full table in [`results/bench.md`](results/bench.md)):
+
+| Query | median ms | p95 ms |
+| --- | --- | --- |
+| close Panoramic Way's only road, count the homes cut off | 30 | 33 |
+| street lookup, Panoramic Way | 39 | 41 |
+| 400 m fire below Panoramic Hill | 41 | 76 |
+| 800 m fire below Panoramic Hill | 72 | 82 |
+
+CI re-runs `onewayout compare` and `onewayout --region paradise exits` and fails if `results/`
+differs from what is committed, on Linux; the test suite also runs on Windows.
+
 ## Backtest: Paradise and the 2018 Camp Fire
 
 The same pipeline, pointed at the ridge where the Camp Fire killed 85 people
@@ -278,6 +294,8 @@ alerts.
   direct traffic.
 - Emergency-only exits (gated fire roads, footpaths) are not modelled. The city's
   table marks some of these; the map shows the mark.
+- The live page downloads about 4.5 MB on a first visit (the Relate WASM is 2.7 MB compressed);
+  the map draws as soon as the road data is in, and Relate finishes loading behind it.
 - The city counts parcels and One Way Out counts buildings, so the numbers are
   close but never equal.
 
