@@ -4,6 +4,7 @@ import init, { RelateDb } from "../vendor/relate.js";
 import { Graph } from "./graph.js";
 import { RoadMap } from "./map.js";
 import { wireAsk } from "./ask.js";
+import { tour } from "./tour.js";
 
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -188,6 +189,7 @@ function wireClose() {
       const t0 = performance.now();
       closedState = graph.close([hill.outlet]);
       const ms = Math.max(1, Math.round(performance.now() - t0));
+      tour.done("close", { homes: fmt(closedState.homes), ms });
       $("#close-label").textContent = "Reopen the road";
       btn.setAttribute("aria-pressed", "true");
       out.className = "result cut";
@@ -335,6 +337,7 @@ function wireMap() {
 // A clicked road: where its way out is, how many homes depend on it, and a closure to try.
 let picked = null;
 function inspect(road) {
+  tour.done("road");
   const box = $("#answer");
   const key = nameToKey.get((road.name || "").toLowerCase());
   const name = road.name || "Unnamed road";
@@ -432,6 +435,7 @@ function dropFire(lat, lon, { fly = false } = {}) {
   reset("street");
   Object.assign(map.state, { fire: { lat, lon, r: fireRadius }, burn: new Set(r.burned), cut: new Set(r.stranded) });
   showFireBox(fire);
+  tour.done("fire", { homes: fmt(r.homesStranded), ms });
   if (fly) {
     const [x, y] = map.project(lat, lon), pad = fireRadius * 2.4;
     setView([x - pad, y - pad, x + pad, y + pad], 1000, { right: 240 });

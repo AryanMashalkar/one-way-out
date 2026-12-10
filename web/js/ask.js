@@ -2,6 +2,8 @@
 // Relate queries that run in this tab. The key you paste stays in this tab
 // (sessionStorage) and is sent only to api.anthropic.com.
 
+import { tour } from "./tour.js";
+
 const MODEL = "claude-opus-5-5";
 const API = "https://api.anthropic.com/v1/messages";
 
@@ -131,6 +133,7 @@ export function wireAsk(graph, { show } = {}) {
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const key = keyIn.value.trim(), question = qIn.value.trim();
+    if (key && question) tour.done("ask");
     if (!key) { out.textContent = "Paste an Anthropic or Gemini API key first. It stays in this tab."; return; }
     if (!question) return;
     sessionStorage.setItem("owo-key", key);
