@@ -266,3 +266,6 @@ html { scrollbar-color: var(--ink) var(--ground); caret-color: var(--red); }
 .hazard th, .hazard td { text-align: left; padding: .2rem .3rem; border-bottom: 1px solid #ccc; }
 .hazard td { text-align: right; font-variant-numeric: tabular-nums; }
 .hazard h2 { font-size: 1.1rem; margin: 1rem 0 .2rem; }
+
+.fixbtn { margin-top: .7rem; background: #1B8F4C; color: #fff; border: 2px solid #161616; font: 800 1.05rem "Sofia Sans Condensed", sans-serif; letter-spacing: .02em; padding: .5rem .9rem; cursor: pointer; }
+.fixbtn:hover, .fixbtn:focus-visible { background: #146c39; }

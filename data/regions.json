@@ -26,5 +26,9 @@
  "los-gatos": {
   "label": "Los Gatos, California",
   "store": "store/los-gatos.rl"
+ },
+ "boulder": {
+  "label": "Boulder, Colorado",
+  "store": "store/boulder.rl"
  }
 }

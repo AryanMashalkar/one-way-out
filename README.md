@@ -28,7 +28,7 @@ browser tab; nothing to install).
 | `onewayout --region mill-valley build && onewayout --region mill-valley verify` | A second city, built from OpenStreetMap with no per-city code; NetworkX agrees on all 870 only-way-out roads ([results](results/mill-valley.md)). |
 | `docker compose up -d`, then `onewayout push-neo4j --wipe` and `python scripts/gds_crosscheck.py` | The store copied into real Neo4j 5; four Cypher queries return the same answers, and every outlet road is a Neo4j GDS bridge ([results](results/neo4j-parity.md), [queries.cypher](queries.cypher)). |
 | Close Panoramic Way, then press **Fix it** | Relate adds a 56 m link as a road in a transaction, asks again, and takes it back: all 218 homes can get out. Also `onewayout fix`. |
-| Open [`map.html?city=tiburon`](https://aryanmashalkar.github.io/one-way-out/map.html?city=tiburon) and use the **City** menu | Eight cities in the same explorer, each loaded into Relate in your browser. Copy a link to any street, or download the city's single-route streets as CSV or GeoJSON. |
+| Open [`map.html?city=tiburon`](https://aryanmashalkar.github.io/one-way-out/map.html?city=tiburon) and use the **City** menu | Eight cities in the same explorer, one of them outside California (Boulder, Colorado: `onewayout fetch Boulder --state Colorado`, NetworkX agrees on all 1,627 only-way-out roads), each loaded into Relate in your browser. Copy a link to any street, or download the city's single-route streets as CSV or GeoJSON. |
 | `onewayout hazard` | Single-route homes per CAL FIRE hazard zone: 358 homes in Very High or High zones have one way out. See `results/hazard.md`. |
 | `python scripts/neo4j_official_mcp.py "..."` | Neo4j's official MCP server (read-only) against AuraDB: Gemini writes the Cypher and gets 218. See `results/neo4j-official-mcp.md`. |
 | `pytest -q` | 26 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
@@ -316,7 +316,8 @@ buildings that stood in 2018.
 
 ## Limits
 
-- Precision of the flagged streets is not measured; recall against the city table is. See `results/precision.md` for a small imagery spot check and what it does and does not show.
+- Precision of the flagged streets is not measured; `results/precision_check.csv` is a ready 20-street sheet for a person to fill in (`python scripts/precision_sheet.py score` computes the result); recall against the city table is. See `results/precision.md` for a small imagery spot check and what it does and does not show.
+- Boulder has no hazard-zone layer here (CAL FIRE covers California only), and its worst-road numbers are upper bounds like the other cities.
 - Hazard zones come from a county mirror of CAL FIRE's 2025 LRA map, for Berkeley only. A road takes the zone at its midpoint.
 - **Fix it** draws a straight line between existing junctions. It shows where a link would help, not that one can be built.
 - Accessibility was checked with axe-core (WCAG 2.2 AA, 0 violations on both pages), not with a screen reader or full keyboard test.

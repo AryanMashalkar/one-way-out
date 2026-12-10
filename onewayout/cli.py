@@ -225,7 +225,7 @@ def cmd_bench(a):
 
 def cmd_fetch(a):
     from . import fetch
-    fetch.main(" ".join(a.city), a.from_file)
+    fetch.main(" ".join(a.city), a.from_file, state=a.state)
 
 
 def cmd_exits(a):
@@ -296,6 +296,7 @@ def main(argv=None):
     p.add_argument("question", nargs="+"); p.set_defaults(fn=cmd_ask)
     p = sub.add_parser("fetch", help='build a store for any California city: onewayout fetch "Mill Valley"')
     p.add_argument("city", nargs="+"); p.add_argument("--from-file", help="a saved Overpass response")
+    p.add_argument("--state", default="California", help="US state the city is in (default California)")
     p.set_defaults(fn=cmd_fetch)
     sub.add_parser("exits", help="Camp Fire backtest: road-disjoint routes off the Paradise ridge").set_defaults(fn=cmd_exits)
     p = sub.add_parser("push-neo4j", help="copy the store into Neo4j / AuraDB (NEO4J_URI, NEO4J_PASSWORD)")

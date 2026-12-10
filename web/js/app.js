@@ -8,7 +8,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const CITIES = [["berkeley", "Berkeley"], ["tiburon", "Tiburon"], ["mill-valley", "Mill Valley"], ["los-gatos", "Los Gatos"],
-  ["orinda", "Orinda"], ["piedmont", "Piedmont"], ["sausalito", "Sausalito"], ["lafayette", "Lafayette"]];
+  ["orinda", "Orinda"], ["piedmont", "Piedmont"], ["sausalito", "Sausalito"], ["lafayette", "Lafayette"], ["boulder", "Boulder, Colorado"]];
 const asked_city = new URLSearchParams(location.search).get("city");
 const CITY = CITIES.some(([k]) => k === asked_city) ? asked_city : "berkeley";
 const CITY_NAME = CITIES.find(([k]) => k === CITY)[1];

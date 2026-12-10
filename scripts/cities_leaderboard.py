@@ -30,7 +30,7 @@ for slug, info in regions.items():
         rows.append((info.get("label", slug).replace(", California", ""), m.group(1).strip(), int(m.group(2).replace(",", "")),
                      j[0].get("roads", 0), j[0].get("homes", 0)))
 rows.sort(key=lambda r: -r[2])
-out = ["# California cities, one command each", "",
+out = ["# Eight cities, one command each (seven in California, Boulder in Colorado)", "",
        "Each city came from `onewayout fetch \"<city>\"`: OpenStreetMap in, Relate graph out, no per-city code.",
        "Sorted by the homes stranded behind a single road. `onewayout verify` (NetworkX recomputes every road and home count) agrees in every city listed.", "",
        "Not validated against any city table, and each extract includes a 2 km margin around the city, so read the last two columns as upper bounds.", "",

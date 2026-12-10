@@ -57,8 +57,8 @@ def overpass(query, log=print):
     sys.exit(f"Overpass did not answer ({last}). Try again later, or save the response and use --from-file.")
 
 
-def boundary_query(city):
-    return (f'[out:json][timeout:120];area["name"="California"]["admin_level"="4"]->.ca;'
+def boundary_query(city, state="California"):
+    return (f'[out:json][timeout:120];area["name"="{state}"]["admin_level"="4"]->.ca;'
             f'rel(area.ca)["boundary"="administrative"]["admin_level"="8"]["name"="{city}"];out geom;')
 
 
@@ -132,14 +132,14 @@ def write_raw(d, key, city):
     return len(W), len(B), len(A)
 
 
-def register(key, city):
+def register(key, city, state="California"):
     path = ROOT / "data/regions.json"
     regions = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    regions[key] = {"label": f"{city}, California", "store": f"store/{key}.rl"}
+    regions[key] = {"label": f"{city}, {state}", "store": f"store/{key}.rl"}
     path.write_text(json.dumps(regions, indent=1) + "\n", encoding="utf-8")
 
 
-def main(city, from_file=None, log=print):
+def main(city, from_file=None, log=print, state="California"):
     key = slug(city)
     from .build import REGIONS
     if key in REGIONS and REGIONS[key].get("listing") is not None or key == "paradise":
@@ -147,11 +147,11 @@ def main(city, from_file=None, log=print):
     if from_file:
         d = json.load(open(from_file, encoding="utf-8"))
     else:
-        log(f"Finding {city}, California in OpenStreetMap...")
-        b = overpass(boundary_query(city), log)
+        log(f"Finding {city}, {state} in OpenStreetMap...")
+        b = overpass(boundary_query(city, state), log)
         rel = next((e for e in b["elements"] if e["type"] == "relation"), None)
         if rel is None:
-            sys.exit(f"No city called {city!r} (admin_level 8) in California. Check the spelling.")
+            sys.exit(f"No city called {city!r} (admin_level 8) in {state}. Check the spelling.")
         lats = [p["lat"] for m in rel["members"] for p in m.get("geometry", [])]
         lons = [p["lon"] for m in rel["members"] for p in m.get("geometry", [])]
         bbox = (min(lats) - MARGIN, min(lons) - MARGIN, max(lats) + MARGIN, max(lons) + MARGIN)
@@ -159,7 +159,7 @@ def main(city, from_file=None, log=print):
         d = overpass(data_query(bbox, city), log)
     w, b, a = write_raw(d, key, city)
     log(f"{w:,} roads, {b:,} buildings, {a:,} non-residential areas -> data/raw/{key}_*")
-    register(key, city)
+    register(key, city, state)
 
     from . import build, queries as Q
     build.REGIONS.update(build.load_regions())
