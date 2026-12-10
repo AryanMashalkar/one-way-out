@@ -184,27 +184,27 @@ def write_results(routes, flow, cut, sr, snapshot):
     lines += ["", "Home counts are left out on purpose: most of Paradise burned, and OpenStreetMap "
               "today maps only a fraction of the buildings that stood in 2018.", ""]
     out = ROOT / "results/paradise.md"
-    out.write_text("\n".join(lines))
+    out.write_text("\n".join(lines), encoding="utf-8")
     (ROOT / "results/paradise.json").write_text(json.dumps(
-        {"routes": routes, "max_flow": flow, "min_cut_roads": cut, "single_route": sr}, indent=1, default=str))
+        {"routes": routes, "max_flow": flow, "min_cut_roads": cut, "single_route": sr}, indent=1, default=str), encoding="utf-8")
 
 
 def split_download(path):
     """Turn the one-file download (roads, buildings, boundary) into data/raw/."""
     import gzip
 
-    d = json.load(gzip.open(path, "rt"))
+    d = json.load(gzip.open(path, "rt", encoding="utf-8"))
     raw = ROOT / "data/raw"
-    with gzip.open(raw / "paradise_roads.osm.json.gz", "wt") as fh:
+    with gzip.open(raw / "paradise_roads.osm.json.gz", "wt", encoding="utf-8") as fh:
         json.dump(d["roads"], fh, separators=(",", ":"))
-    with gzip.open(raw / "paradise_buildings.osm.json.gz", "wt") as fh:
+    with gzip.open(raw / "paradise_buildings.osm.json.gz", "wt", encoding="utf-8") as fh:
         json.dump(d["buildings"], fh, separators=(",", ":"))
-    with gzip.open(raw / "paradise_nonresidential_areas.osm.json.gz", "wt") as fh:
+    with gzip.open(raw / "paradise_nonresidential_areas.osm.json.gz", "wt", encoding="utf-8") as fh:
         json.dump({"source": "OpenStreetMap (ODbL)", "areas": []}, fh)
     b = d["boundary"]
     (raw / "paradise_boundary.json").write_text(json.dumps(
         {"name": b["name"], "osm_relation": b["osm_relation"], "source": "OpenStreetMap (ODbL)",
-         "ring": b["ring"]}))
+         "ring": b["ring"]}), encoding="utf-8")
     return d["source"], d["taken"]
 
 
@@ -238,7 +238,7 @@ def svg(db=None, out=ROOT / "web/data/paradise.svg"):
     on_route = {rid for r in routes for rid in r["road_ids"]}
     roads = list(db.execute("MATCH ()-[r:ROAD]->() RETURN r.id AS id, r.geom AS g, r.arterial AS art, "
                             "coalesce(r.single_route, false) AND r.in_city AS sr"))
-    ring = json.load(open(REGIONS["paradise"]["boundary"]))["ring"]
+    ring = json.load(open(REGIONS["paradise"]["boundary"], encoding="utf-8"))["ring"]
     if own:
         db.close()
     s, w, n, e = 39.70, -121.72, 39.86, -121.53  # the frame drawn
@@ -270,5 +270,5 @@ def svg(db=None, out=ROOT / "web/data/paradise.svg"):
     parts.append('<g stroke="#D81E2C" stroke-width="1.1">' + "".join(f'<path d="{d}"/>' for d, _ in red) + "</g>")
     parts.append('<g stroke="#161616" stroke-width="1.6">' + "".join(f'<path d="{d}"/>' for d, _ in pink) + "</g>")
     parts.append("</g></svg>")
-    out.write_text("".join(parts))
+    out.write_text("".join(parts), encoding="utf-8")
     return out

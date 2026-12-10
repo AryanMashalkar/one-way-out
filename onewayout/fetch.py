@@ -121,22 +121,22 @@ def write_raw(d, key, city):
           [[round(p["lat"], 6), round(p["lon"], 6)] for p in e["geometry"]]] for e in areas]
     raw = ROOT / "data/raw"
     raw.mkdir(parents=True, exist_ok=True)
-    with gzip.open(raw / f"{key}_roads.osm.json.gz", "wt") as fh:
+    with gzip.open(raw / f"{key}_roads.osm.json.gz", "wt", encoding="utf-8") as fh:
         json.dump({"N": N, "W": W, "ts": ts}, fh, separators=(",", ":"))
-    with gzip.open(raw / f"{key}_buildings.osm.json.gz", "wt") as fh:
+    with gzip.open(raw / f"{key}_buildings.osm.json.gz", "wt", encoding="utf-8") as fh:
         json.dump({"ts": ts, "B": B}, fh, separators=(",", ":"))
-    with gzip.open(raw / f"{key}_nonresidential_areas.osm.json.gz", "wt") as fh:
+    with gzip.open(raw / f"{key}_nonresidential_areas.osm.json.gz", "wt", encoding="utf-8") as fh:
         json.dump({"source": "OpenStreetMap (ODbL)", "areas": A}, fh, separators=(",", ":"))
     (raw / f"{key}_boundary.json").write_text(json.dumps(
-        {"name": city, "osm_relation": rels[0]["id"], "source": "OpenStreetMap (ODbL)", "ring": _ring(rels[0])}))
+        {"name": city, "osm_relation": rels[0]["id"], "source": "OpenStreetMap (ODbL)", "ring": _ring(rels[0])}), encoding="utf-8")
     return len(W), len(B), len(A)
 
 
 def register(key, city):
     path = ROOT / "data/regions.json"
-    regions = json.loads(path.read_text()) if path.exists() else {}
+    regions = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     regions[key] = {"label": f"{city}, California", "store": f"store/{key}.rl"}
-    path.write_text(json.dumps(regions, indent=1) + "\n")
+    path.write_text(json.dumps(regions, indent=1) + "\n", encoding="utf-8")
 
 
 def main(city, from_file=None, log=print):
@@ -145,7 +145,7 @@ def main(city, from_file=None, log=print):
     if key in REGIONS and REGIONS[key].get("listing") is not None or key == "paradise":
         key = f"{key}-ca"  # keep the committed Berkeley and Paradise stores untouched
     if from_file:
-        d = json.load(open(from_file))
+        d = json.load(open(from_file, encoding="utf-8"))
     else:
         log(f"Finding {city}, California in OpenStreetMap...")
         b = overpass(boundary_query(city), log)

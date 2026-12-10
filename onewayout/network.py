@@ -88,7 +88,7 @@ class Network:
 
 
 def load_extract(path):
-    with gzip.open(path, "rt") as fh:
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
         return json.load(fh)
 
 

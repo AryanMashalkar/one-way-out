@@ -38,7 +38,7 @@ def export(region="berkeley", out=None, log=print):
                     RETURN l.zone AS zone, l.street AS street, l.matched_as AS matched_as, l.parcels AS parcels,
                            l.emergency_exit AS exit, l.private_drive AS priv, collect(s.key) AS key ORDER BY zone, street""")]
     region_row = list(db.execute("MATCH (g:Region) RETURN g.name AS name, g.snapshot AS snapshot, g.roads_source AS src"))[0]
-    boundary = json.loads((ROOT / cfg["boundary"]).read_text())["ring"]
+    boundary = json.loads((ROOT / cfg["boundary"]).read_text(encoding="utf-8"))["ring"]
     homes = export_homes(region, {r[2]: r[2 + ROAD_KEYS.index("homes")] for r in roads})
     doc = {
         "region": dict(region_row),
@@ -52,7 +52,7 @@ def export(region="berkeley", out=None, log=print):
     }
     out = Path(out or ROOT / "web" / "data" / f"{region}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, separators=(",", ":")))
+    out.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     log(f"wrote {out} ({out.stat().st_size/1e6:.1f} MB): {len(junctions)} junctions, {len(roads)} roads, "
         f"{len(streets)} streets, {len(listing)} city rows, {len(homes) // 3} home dots")
     return out
@@ -66,9 +66,9 @@ def export_homes(region, stored_counts):
     from .network import attach_homes, build_network, load_extract
     cfg = REGIONS[region]
     net = build_network(load_extract(cfg["roads"]))
-    with gzip.open(cfg["buildings"], "rt") as fh:
+    with gzip.open(cfg["buildings"], "rt", encoding="utf-8") as fh:
         buildings = json.load(fh)["B"]
-    with gzip.open(cfg["nonresidential"], "rt") as fh:
+    with gzip.open(cfg["nonresidential"], "rt", encoding="utf-8") as fh:
         areas = json.load(fh)["areas"]
     placed = []
     attach_homes(net, buildings, areas, placed=placed)

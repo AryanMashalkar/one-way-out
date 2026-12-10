@@ -25,9 +25,9 @@ from .network import ARTERIAL, attach_homes, build_network, load_extract
 def networkx_answer(region):
     cfg = REGIONS[region]
     net = build_network(load_extract(cfg["roads"]))
-    with gzip.open(cfg["buildings"], "rt") as fh:
+    with gzip.open(cfg["buildings"], "rt", encoding="utf-8") as fh:
         buildings = json.load(fh)["B"]
-    with gzip.open(cfg["nonresidential"], "rt") as fh:
+    with gzip.open(cfg["nonresidential"], "rt", encoding="utf-8") as fh:
         areas = json.load(fh)["areas"]
     attach_homes(net, buildings, areas)
     g = nx.MultiGraph()

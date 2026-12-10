@@ -55,7 +55,7 @@ def load_regions():
     if not path.exists():
         return {}
     out = {}
-    for key, r in json.loads(path.read_text()).items():
+    for key, r in json.loads(path.read_text(encoding="utf-8")).items():
         out[key] = {
             "roads": ROOT / f"data/raw/{key}_roads.osm.json.gz",
             "buildings": ROOT / f"data/raw/{key}_buildings.osm.json.gz",
@@ -118,9 +118,9 @@ def load_store(region: str, fresh: bool = True, log=print):
     t0 = time.time()
     extract = load_extract(cfg["roads"])
     net = build_network(extract)
-    with gzip.open(cfg["buildings"], "rt") as fh:
+    with gzip.open(cfg["buildings"], "rt", encoding="utf-8") as fh:
         b = json.load(fh)
-    with gzip.open(cfg["nonresidential"], "rt") as fh:
+    with gzip.open(cfg["nonresidential"], "rt", encoding="utf-8") as fh:
         areas = json.load(fh)["areas"]
     counted, far, skipped = attach_homes(net, b["B"], areas)
     log(f"network: {len(net.junctions):,} junctions, {len(net.roads):,} road segments, "
@@ -131,7 +131,7 @@ def load_store(region: str, fresh: bool = True, log=print):
     for q in SCHEMA:
         db.execute(q)
 
-    ring = json.load(open(cfg["boundary"]))["ring"]
+    ring = json.load(open(cfg["boundary"], encoding="utf-8"))["ring"]
     jrows = [{"id": j["id"], "lat": j["lat"], "lon": j["lon"], "safe": j["safe"],
               "arterial": j["arterial"], "edge": j["edge"], "in_city": inside(j["lat"], j["lon"], ring)}
              for j in net.junctions.values()]
@@ -263,10 +263,10 @@ def load_listing(db, region, log=print):
     if path is None:
         log("no city table for this region")
         return
-    with open(REGIONS[region]["aliases"]) as fh:
+    with open(REGIONS[region]["aliases"], encoding="utf-8") as fh:
         alias = {r["city_spelling"]: r["osm_name"] for r in csv.DictReader(fh, delimiter=";")}
     rows = []
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         for r in csv.DictReader(fh, delimiter=";"):
             street = r["street"]
             private = street.lower().startswith("private")
