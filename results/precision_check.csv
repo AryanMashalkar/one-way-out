@@ -1,21 +1,21 @@
 street,homes_behind,street_view_link,verdict,note
-Acton Crescent,44,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.867932,-122.283076",,
-Heinz Avenue,29,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.853065,-122.293974",,
-Brookside Court,15,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.853577,-122.250033",,
-Marin Avenue,9,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.898173,-122.260178",,
-Rosemont Avenue,7,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.903052,-122.264512",,
-Quarry Road,6,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.884313,-122.256143",,
-Albina Avenue,5,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.882103,-122.283730",,
-Rose Street,5,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.883470,-122.258562",,
-Josephine Street,5,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.886080,-122.275793",,
-Bay Tree Lane,4,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.890938,-122.249979",,
-Somerset Place,4,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.894647,-122.273450",,
-Seawall Drive,3,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.863835,-122.317318",,
-Prospect Street,3,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.869527,-122.250262",,
-Jones Street,2,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.874562,-122.303525",,
-Oak Knoll Terrace,2,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.860792,-122.247310",,
-Spinnaker Way,1,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.869808,-122.318897",,
-Camelia Street,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.876964,-122.304060",,
-South Hall Road,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.871887,-122.258310",,
-Atlas Place,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.887500,-122.249350",,
-Harrison Street,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.880535,-122.304955",,
+Acton Crescent,44,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.867932,-122.283076",not_real,crescent connects to Sacramento St at both ends
+Heinz Avenue,29,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.853065,-122.285200",not_real,connects through grid to 7th and 8th St
+Brookside Court,15,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.853577,-122.248511",real,true cul-de-sac dead end off Woolsey St
+Marin Avenue,9,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.898173,-122.260178",not_real,connects through to Grizzly Peak Blvd
+Rosemont Avenue,7,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.903052,-122.264512",real,dead-end spur off Vistamont Ave
+Quarry Road,6,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.884313,-122.256143",real,hillside dead-end off La Loma Ave
+Albina Avenue,5,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.882103,-122.283730",real,gated cul-de-sac dead end off Hopkins St
+Rose Street,5,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.883470,-122.258562",not_real,connects through to La Loma Ave and Shasta Rd
+Josephine Street,5,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.886080,-122.275793",not_real,through street intersecting Sonoma Ave
+Bay Tree Lane,4,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.890938,-122.249979",real,dead-end spur off Shasta Rd
+Somerset Place,4,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.894647,-122.273450",real,hillside dead-end by John Hinkel Park
+Seawall Drive,3,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.863835,-122.317318",real,marina peninsula loop with single exit
+Prospect Street,3,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.869527,-122.250262",real,stadium plaza cul-de-sac off Piedmont Ave
+Jones Street,2,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.874562,-122.303525",real,dead-end against railroad tracks
+Oak Knoll Terrace,2,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.860792,-122.247310",real,hillside dead-end near Claremont Resort
+Spinnaker Way,1,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.869808,-122.318897",real,marina peninsula dead-end
+Camelia Street,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.876964,-122.304060",real,dead-end at railroad tracks with barrier
+South Hall Road,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.871887,-122.258310",real,campus dead-end road with single entry
+Atlas Place,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.887500,-122.249350",real,hillside dead-end spur off Summit Rd
+Harrison Street,0,"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.880535,-122.304955",real,gated dead-end spur off Gilman St
