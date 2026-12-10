@@ -23,7 +23,7 @@ browser tab; nothing to install).
 | `pip install -e . && onewayout demo` | A 30-second tour of the committed store: street, closure, fire, top roads, each rolled back. |
 | `pip install -e . && onewayout street "Panoramic Way"` | The committed single-file store (`store/berkeley.rl`) answers from a terminal, no server. |
 | `onewayout --region paradise exits` | The Camp Fire backtest: 8 road-disjoint routes off the ridge, NetworkX agrees. |
-| `onewayout fetch "Mill Valley" && onewayout --region mill-valley verify` | A second city, built from OpenStreetMap with no per-city code; NetworkX agrees on all 870 only-way-out roads ([results](results/mill-valley.md)). |
+| `onewayout --region mill-valley build && onewayout --region mill-valley verify` | A second city, built from OpenStreetMap with no per-city code; NetworkX agrees on all 870 only-way-out roads ([results](results/mill-valley.md)). |
 | `docker compose up -d`, then `onewayout push-neo4j --wipe` and `python scripts/gds_crosscheck.py` | The store copied into real Neo4j 5; four Cypher queries return the same answers, and every outlet road is a Neo4j GDS bridge ([results](results/neo4j-parity.md), [queries.cypher](queries.cypher)). |
 | `pytest -q` | 23 tests, including Relate vs NetworkX on every road and the browser engine vs the CLI. |
 

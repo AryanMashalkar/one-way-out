@@ -21,4 +21,4 @@ roads only NetworkX found: 0; only Relate found: 0; home counts that differ: 0
 AGREE: every road and every home count matches
 ```
 
-Reproduce: `onewayout fetch "Mill Valley" && onewayout --region mill-valley verify`. The raw extract is committed in data/raw/, so no network is needed.
+Reproduce: `onewayout --region mill-valley build && onewayout --region mill-valley verify`. The raw extract is committed in data/raw/, so no network is needed.
