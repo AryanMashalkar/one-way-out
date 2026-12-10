@@ -1,0 +1,11 @@
+# Local Neo4j with Graph Data Science, for `onewayout push-neo4j` and scripts/gds_crosscheck.py.
+#   docker compose up -d
+#   NEO4J_URI=bolt://localhost:7687 NEO4J_PASSWORD=owo-local-pass-1 onewayout push-neo4j --wipe
+# Browser: http://localhost:7474 (user neo4j). The password is for this throwaway local container only.
+services:
+  neo4j:
+    image: neo4j:5
+    ports: ["7474:7474", "7687:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/owo-local-pass-1
+      NEO4J_PLUGINS: '["graph-data-science"]'
