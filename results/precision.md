@@ -26,6 +26,6 @@ So at least two of the five trace to a documented modelling choice: service road
 - It is one person's Street View read of 20 streets, not an audit. Sample error on 20 is large.
 - It covers only the 48 streets the city omits. The 128 streets the city's own table lists are not in this sample, so this is not an estimate for the whole list.
 - "One way out" here means the street has no second *road* exit, which is the question an evacuation planner asks about vehicles. A footpath or bike lane is not counted as one.
-- Five of the 20 flagged streets, and about 1 in 4, would be wrong if the table-omitted group were all there is; the real rate for the full list is not known.
+- The error rate for the full list of flagged streets is not known. If the 128 streets the city's own table confirms are mostly right, the full-list precision would be higher than 75%, but I have not measured that.
 
 **What would tighten it.** A second reviewer on the same 20, a larger sample, and a variant of the graph that adds footways and cycleways as an optional "second exit on foot" layer.
