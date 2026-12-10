@@ -60,7 +60,9 @@ OpenStreetMap roads and buildings for Berkeley go into a single-file Relate stor
 - 96% of the city's parcels found with no city data.
 - Two independent implementations (Relate and NetworkX) agree on every road and every home count.
 - The browser engine and the CLI give identical answers, enforced in CI.
-- The same Cypher returns the same answers in Relate and in Neo4j after `push-neo4j`.
+- The same Cypher returns the same answers in Relate and in Neo4j after `push-neo4j` (run on Neo4j 5; output in `results/neo4j-parity.md`). Neo4j Graph Data Science's `gds.bridges` then confirms all 491 outlet roads are graph bridges, a third opinion with no shared code.
+- A second city, Mill Valley, came out of `onewayout fetch` with no per-city code, and NetworkX agrees on all 870 only-way-out roads.
+- Honest limits are in the README: it counts homes that lose every road, not evacuation time or traffic.
 
 ### What I learned
 How far a property graph and a handful of path queries go on a real civic question, and how much easier a result is to trust when the query is shown next to the answer.
