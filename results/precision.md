@@ -1,22 +1,31 @@
-# How many flagged streets are real? What we can and cannot say
+# How many flagged streets are real?
 
 **Recall (measured).** Berkeley's own SB 99 table lists 141 street rows; the open-data graph matches 128 of them and 96% of their parcels. See `berkeley.md`.
 
-**Precision (not measured).** The city table is not a list of every one-way-out street, so streets the graph flags that the table omits (48 in Berkeley, `berkeley_not_in_city_table.csv`) are not errors by that fact alone. Nobody has published ground truth for them.
+**Precision (measured on a sample): 15 of 20 = 75%.**
 
-**Spot check, small and visual.** Every fourth street of those 48 (12 streets) was drawn on Esri World Imagery with `scripts/spotcheck_sheets.py` (flagged road red, other roads white). Eight of the 12 sheets were looked at by one person (the author's assistant, not an independent reviewer):
+The hard case was chosen on purpose. The 20 streets are evenly spaced picks from the 48 that the graph flags and the city's table does not list (`berkeley_not_in_city_table.csv`), the group where false positives are most likely. A person looked at each one in Google Street View and marked it `real` (one way out) or `not_real` (a second way out exists). The sheet is `precision_check.csv`; `python scripts/precision_sheet.py score` reproduces the count.
 
-| street | what the imagery shows | verdict |
-|---|---|---|
-| Grayson Street | road ends at the railway beside Aquatic Park | consistent with a dead end |
-| Gilman Street | shore road behind the racetrack stables, ends at the Bay edge | consistent |
-| Josephine Street | short stub off a main road | consistent |
-| Wilson Circle | hillside cul-de-sac | consistent |
-| Harding Circle | hillside cul-de-sac | consistent |
-| Acton Crescent | short lane inside a street grid | not decidable at this scale |
-| Quarry Road | wooded hillside, many drives | not decidable |
-| Fifth Street | tiny segment, 5 homes | not decidable |
+| | streets |
+|---|---:|
+| real | 15 |
+| not real | 5 |
+| unclear | 0 |
 
-Nothing looked wrong; five looked consistent and three could not be decided. Four sheets were generated but not examined. This is not a precision percentage and should not be quoted as one.
+The five misses: Acton Crescent, Heinz Avenue, Marin Avenue, Rose Street, Josephine Street (homes behind them: 44, 29, 9, 5, 5).
 
-**What would settle it.** A planner or firefighter walking the 48 streets, or the city's own street-level data.
+**Why the graph got them wrong** (`python scripts/precision_causes.py`, an OpenStreetMap lookup around each street's dead ends):
+- **Acton Crescent:** its far end touches a footway, "Acton Crescent Path", which the graph leaves out.
+- **Josephine Street:** its end touches cycleways named Josephine Street and Napa Avenue, and a footway, all left out.
+- **Heinz Avenue, Marin Avenue:** no dead-end node in the extract; the pocket comes from the shape of the network further in, so these two are not explained by excluded ways. Worth checking against OpenStreetMap by hand.
+- **Rose Street:** the Overpass lookup did not answer, so no cause was found.
+
+So at least two of the five trace to a documented modelling choice: service roads, footways, paths and cycleways are not routes in the graph, so a lane that is really a second exit on foot or bicycle is not seen (see Limits in the README).
+
+**What 75% does and does not say.**
+- It is one person's Street View read of 20 streets, not an audit. Sample error on 20 is large.
+- It covers only the 48 streets the city omits. The 128 streets the city's own table lists are not in this sample, so this is not an estimate for the whole list.
+- "One way out" here means the street has no second *road* exit, which is the question an evacuation planner asks about vehicles. A footpath or bike lane is not counted as one.
+- Five of the 20 flagged streets, and about 1 in 4, would be wrong if the table-omitted group were all there is; the real rate for the full list is not known.
+
+**What would tighten it.** A second reviewer on the same 20, a larger sample, and a variant of the graph that adds footways and cycleways as an optional "second exit on foot" layer.
