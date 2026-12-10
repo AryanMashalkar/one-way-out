@@ -30,5 +30,6 @@ Method and limits:
 | piedmont | 4,887 | 485 | 0 | 0 | 0 |
 | sausalito | 2,653 | 679 | 788 | 263 | 519 |
 | lafayette | 1,292 | 607 | 1 | 1 | 230 |
+| boulder | 24,135 | 5,799 | 335 | 9 | 2,007 |
 
-LRA zones only: land the city does not govern (State Responsibility Area) is not in this layer, so a city's hillside edge can fall in "outside mapped zones" or be missing. Same midpoint rule as above.
+LRA zones only: land the city does not govern (State Responsibility Area) is not in this layer, so a city's hillside edge can fall in "outside mapped zones" or be missing. Same midpoint rule as above. Boulder is not in California: its row uses the FEMA National Risk Index wildfire rating by census tract (`scripts/fetch_nri.py`), a coarser layer, and its last column is Very High plus Relatively High.

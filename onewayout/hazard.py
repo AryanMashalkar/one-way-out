@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-ORDER = ["Very High", "High", "Moderate", "NonWildland"]
+ORDER = ["Very High", "Relatively High", "High", "Relatively Moderate", "Moderate", "Relatively Low", "Very Low", "NonWildland", "No Rating"]
 
 
 def _inside(pt, ring):

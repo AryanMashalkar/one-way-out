@@ -71,8 +71,9 @@ async function boot() {
   $("copy-link")?.addEventListener("click", async (e) => { await navigator.clipboard?.writeText(location.href); e.target.textContent = "Link copied"; setTimeout(() => (e.target.textContent = "Copy link to this view"), 1800); });
   fetch("data/hazard.json").then((r) => r.json()).then((h) => {
     const z = h[CITY]; if (!z) return;
-    const rows = Object.entries(z).map(([n, [all, one]]) => `<tr><th scope="row">${n === "NonWildland" ? "Non-wildland" : n}</th><td>${fmt(all)}</td><td>${fmt(one)}</td></tr>`).join("");
-    $("hazard").innerHTML = `<h2>Hazard zones</h2><table><caption class="visually-hidden">Homes by CAL FIRE hazard zone</caption><thead><tr><th scope="col">CAL FIRE zone</th><th scope="col">Homes</th><th scope="col">One way out</th></tr></thead><tbody>${rows}</tbody></table><p class="muted">CAL FIRE LRA zones (2025). A road takes the zone at its midpoint; unincorporated land is not in this layer.</p>`;
+    const src = z._source || "CAL FIRE LRA zones (2025). A road takes the zone at its midpoint; unincorporated land is not in this layer.";
+    const rows = Object.entries(z).filter(([n]) => n !== "_source").map(([n, [all, one]]) => `<tr><th scope="row">${n === "NonWildland" ? "Non-wildland" : n}</th><td>${fmt(all)}</td><td>${fmt(one)}</td></tr>`).join("");
+    $("hazard").innerHTML = `<h2>Hazard zones</h2><table><caption class="visually-hidden">Homes by wildfire hazard zone</caption><thead><tr><th scope="col">${z._source ? "Wildfire risk" : "CAL FIRE zone"}</th><th scope="col">Homes</th><th scope="col">One way out</th></tr></thead><tbody>${rows}</tbody></table><p class="muted">${src}</p>`;
   }).catch(() => {});
   const sel = $("city-pick");
   if (sel) {

@@ -319,7 +319,7 @@ buildings that stood in 2018.
 ## Limits
 
 - Precision of the flagged streets is not measured; `results/precision_check.csv` is a ready 20-street sheet for a person to fill in (`python scripts/precision_sheet.py score` computes the result); recall against the city table is. See `results/precision.md` for a small imagery spot check and what it does and does not show.
-- Boulder has no hazard-zone layer here (CAL FIRE covers California only), and its worst-road numbers are upper bounds like the other cities.
+- Boulder's hazard column is the FEMA National Risk Index wildfire rating by census tract, much coarser than CAL FIRE zones; its worst-road numbers are upper bounds like the other cities.
 - Hazard zones come from a county mirror of CAL FIRE's 2025 LRA map, for Berkeley only. A road takes the zone at its midpoint.
 - **Fix it** draws a straight line between existing junctions. It shows where a link would help, not that one can be built.
 - Accessibility was checked with axe-core (WCAG 2.2 AA, 0 violations on both pages), not with a screen reader or full keyboard test.
