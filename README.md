@@ -61,6 +61,19 @@ flowchart LR
   OMCP --> LLM
 ```
 
+## Neo4j at a glance
+
+| Check | Local Neo4j 5.26 + GDS 2.13 | AuraDB Free |
+|---|---|---|
+| nodes / relationships pushed | 7,685 / 22,140 | 7,685 / 22,140 |
+| single-route roads, homes | 731 / 4,643 | 731 / 4,643 |
+| junctions in the demo fire (point index) | 65 | 65 |
+| homes behind Panoramic Way | 218 | 218 |
+| city SB 99 rows on a single-route road | 134 | 134 |
+| `gds.bridges` vs outlet roads | 793 bridges; 491 of 491 outlet roads are bridges | not run: Aura Free has no in-database GDS |
+
+Same Cypher, same answers on both. Details and the raw output: [`results/neo4j-parity.md`](results/neo4j-parity.md).
+
 ## Use case
 
 For a city planner, a fire department or a resident on a hill street:

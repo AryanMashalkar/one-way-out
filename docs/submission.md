@@ -21,7 +21,7 @@ Record at 1440 x 900, browser zoom 100%. **Load the live page once before record
 
 ## v6 video
 
-`one-way-out-demo-v6.mp4` adds the Fix it and hazard-zone scenes (about 2:10). `one-way-out-demo-v6-nomusic.mp4` is the same cut without background music (narration and sound effects only): use it if the music license is in doubt. `one-way-out-demo-30s.mp4` is a 30 s cut of v5.
+`one-way-out-demo-v6.mp4` adds the Fix it and hazard-zone scenes (about 2:10). `one-way-out-demo-v6-nomusic.mp4` is the same cut without background music (narration and sound effects only): use it if the music license is in doubt. `one-way-out-demo-30s.mp4` is a 30 s cut of v5. `one-way-out-demo-v6-90s.mp4` (1:36) and `one-way-out-demo-v6-90s-nomusic.mp4` are the short cuts: they drop the SB 99, Paradise intro and leaderboard-bar scenes. Devpost asks for 1 to 2 minutes, so use a 90s cut.
 
 ## Fix before recording again
 
