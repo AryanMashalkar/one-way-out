@@ -14,8 +14,14 @@ its 1,461 parcels (96%)**, and points to 48 more streets the table does not list
 
 **Against a naive count:** counting only homes on dead-end roads misses 19% of Berkeley's one-way-out homes (533 of 2,858), 31% in Boulder, 30% in Tiburon. The closure test finds them all; NetworkX agrees. See [`results/head-to-head.md`](results/head-to-head.md).
 
+**Backtest, Paradise 2018:** only 8 road-disjoint routes lead off the ridge, and 63% of the town's road segments depend on a single road, against 10% inside Berkeley ([`results/paradise.md`](results/paradise.md)).
+
+**How it is built:** one `.rl` Relate store file, queried in your browser through relate-wasm, with the same Cypher running on Neo4j and a parity check ([`results/neo4j-parity.md`](results/neo4j-parity.md)).
+
 **Live map:** https://aryanmashalkar.github.io/one-way-out/ (runs Relate in your
 browser tab; nothing to install).
+
+**What it gets wrong:** precision is 15 of 20 on the hardest group. The 5 misses are streets whose far end touches a footpath, cycleway or stairs, which the car-only graph does not count as an exit. Next step: add walkable exits. See [`results/precision.md`](results/precision.md).
 
 ### For judges: try it in 60 seconds
 
