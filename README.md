@@ -37,6 +37,8 @@ browser tab; nothing to install).
 
 ![Panoramic Way: one way out, 218 homes behind a 14 m stretch](docs/img/panoramic-way.png)
 
+![Close Panoramic Way, press Fix it: a 56 m link frees all 218 homes](docs/img/thumbnail.png)
+
 ## How the pieces fit
 
 ```mermaid
